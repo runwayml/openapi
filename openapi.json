@@ -5948,7 +5948,7 @@
                           "items": { "type": "string", "format": "uri" }
                         },
                         "layers": {
-                          "description": "Layer details for successful Seedream layer decomposition tasks. Each URI matches the output URL at the same index.",
+                          "description": "Layer details for successful layer decomposition tasks. Each URI matches the output URL at the same index.",
                           "type": "array",
                           "items": {
                             "type": "object",
@@ -6000,6 +6000,37 @@
                           },
                           "required": ["credits"],
                           "additionalProperties": false
+                        },
+                        "ads": {
+                          "description": "The ads an ad generation task made. Each URI matches the output URL at the same index.",
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "uri": {
+                                "description": "An ephemeral URL for this ad, matching output at the same index.",
+                                "type": "string",
+                                "format": "uri"
+                              },
+                              "label": {
+                                "description": "Which version this is, such as \"9:16, Spanish\".",
+                                "type": "string"
+                              },
+                              "postText": {
+                                "description": "The post copy to run with the ad, when there is any.",
+                                "type": "string"
+                              },
+                              "mediaType": {
+                                "type": "string",
+                                "enum": ["image", "video"]
+                              },
+                              "width": { "type": "number" },
+                              "height": { "type": "number" },
+                              "durationSeconds": { "type": "number" }
+                            },
+                            "required": ["uri", "label", "mediaType"],
+                            "additionalProperties": false
+                          }
                         }
                       },
                       "required": [
@@ -6364,12 +6395,33 @@
                         { "type": "string", "const": "INTERNAL.HDR_COMPOSE" },
                         { "type": "string", "const": "INTERNAL.RESOURCES" },
                         { "type": "string", "const": "INTERNAL" },
-                        { "type": "string", "const": "UNKNOWN" }
+                        { "type": "string", "const": "UNKNOWN" },
+                        {
+                          "type": "string",
+                          "const": "SAFETY.INPUT.PUBLIC_FIGURE_VOICE"
+                        },
+                        {
+                          "type": "string",
+                          "const": "INTERNAL.OUTPUT_MEDIA_INVALID"
+                        }
                       ]
                     },
                     "docUrl": {
                       "description": "A link to the public API documentation.",
                       "type": "string"
+                    },
+                    "reasonCode": {
+                      "description": "The model catalog reason code for the rejection when one applies, e.g. sunset when the requested model has reached its sunset date.",
+                      "type": "string",
+                      "enum": [
+                        "sunset",
+                        "admin_disabled",
+                        "runway_disabled",
+                        "not_purchased",
+                        "region_restricted",
+                        "upgrade",
+                        "capability_missing"
+                      ]
                     }
                   },
                   "required": ["error"],
@@ -10504,7 +10556,7 @@
                       "ratio": {
                         "description": "Output quality tier. The video keeps the input media framing.",
                         "type": "string",
-                        "enum": ["auto_720p", "auto_1080p"]
+                        "enum": ["auto_720p", "auto_1080p", "auto_4k"]
                       },
                       "promptText": {
                         "description": "A text prompt describing what should happen in the video.",
@@ -10570,7 +10622,11 @@
                         "type": "array",
                         "items": {}
                       },
-                      "model": { "type": "string", "const": "kling_4" }
+                      "model": { "type": "string", "const": "kling_4" },
+                      "hdr": {
+                        "description": "Generate 10-bit HDR output. Requires a 1080p or 4K ratio. Additional charges apply per output second. Defaults to false.",
+                        "type": "boolean"
+                      }
                     },
                     "required": ["promptImage", "model"],
                     "additionalProperties": false
@@ -11755,12 +11811,33 @@
                         { "type": "string", "const": "INTERNAL.HDR_COMPOSE" },
                         { "type": "string", "const": "INTERNAL.RESOURCES" },
                         { "type": "string", "const": "INTERNAL" },
-                        { "type": "string", "const": "UNKNOWN" }
+                        { "type": "string", "const": "UNKNOWN" },
+                        {
+                          "type": "string",
+                          "const": "SAFETY.INPUT.PUBLIC_FIGURE_VOICE"
+                        },
+                        {
+                          "type": "string",
+                          "const": "INTERNAL.OUTPUT_MEDIA_INVALID"
+                        }
                       ]
                     },
                     "docUrl": {
                       "description": "A link to the public API documentation.",
                       "type": "string"
+                    },
+                    "reasonCode": {
+                      "description": "The model catalog reason code for the rejection when one applies, e.g. sunset when the requested model has reached its sunset date.",
+                      "type": "string",
+                      "enum": [
+                        "sunset",
+                        "admin_disabled",
+                        "runway_disabled",
+                        "not_purchased",
+                        "region_restricted",
+                        "upgrade",
+                        "capability_missing"
+                      ]
                     }
                   },
                   "required": ["error"],
@@ -14185,7 +14262,7 @@
                         "maxLength": 26000
                       },
                       "ratio": {
-                        "description": "The target output size. Use a pixel ratio such as `1280:720` or `auto_720p` / `auto_1080p` for adaptive framing.",
+                        "description": "The target output size. Use a pixel ratio such as `1280:720` or `auto_720p` / `auto_1080p` / `auto_4k` for adaptive framing.",
                         "type": "string",
                         "enum": [
                           "1280:720",
@@ -14196,8 +14273,13 @@
                           "1080:1920",
                           "1440:1440",
                           "2200:940",
+                          "3840:2160",
+                          "2160:3840",
+                          "2880:2880",
+                          "4396:1884",
                           "auto_720p",
-                          "auto_1080p"
+                          "auto_1080p",
+                          "auto_4k"
                         ]
                       },
                       "duration": {
@@ -14258,7 +14340,11 @@
                         "type": "array",
                         "items": {}
                       },
-                      "model": { "type": "string", "const": "kling_4" }
+                      "model": { "type": "string", "const": "kling_4" },
+                      "hdr": {
+                        "description": "Generate 10-bit HDR output. Requires a 1080p or 4K ratio. Additional charges apply per output second. Defaults to false.",
+                        "type": "boolean"
+                      }
                     },
                     "required": ["promptText", "model"],
                     "additionalProperties": false
@@ -15184,12 +15270,33 @@
                         { "type": "string", "const": "INTERNAL.HDR_COMPOSE" },
                         { "type": "string", "const": "INTERNAL.RESOURCES" },
                         { "type": "string", "const": "INTERNAL" },
-                        { "type": "string", "const": "UNKNOWN" }
+                        { "type": "string", "const": "UNKNOWN" },
+                        {
+                          "type": "string",
+                          "const": "SAFETY.INPUT.PUBLIC_FIGURE_VOICE"
+                        },
+                        {
+                          "type": "string",
+                          "const": "INTERNAL.OUTPUT_MEDIA_INVALID"
+                        }
                       ]
                     },
                     "docUrl": {
                       "description": "A link to the public API documentation.",
                       "type": "string"
+                    },
+                    "reasonCode": {
+                      "description": "The model catalog reason code for the rejection when one applies, e.g. sunset when the requested model has reached its sunset date.",
+                      "type": "string",
+                      "enum": [
+                        "sunset",
+                        "admin_disabled",
+                        "runway_disabled",
+                        "not_purchased",
+                        "region_restricted",
+                        "upgrade",
+                        "capability_missing"
+                      ]
                     }
                   },
                   "required": ["error"],
@@ -17373,7 +17480,7 @@
                         "maxLength": 26000
                       },
                       "ratio": {
-                        "description": "The target output size. Use a pixel ratio such as `1280:720` or `auto_720p` / `auto_1080p` for adaptive framing.",
+                        "description": "The target output size. Use a pixel ratio such as `1280:720` or `auto_720p` / `auto_1080p` / `auto_4k` for adaptive framing.",
                         "type": "string",
                         "enum": [
                           "1280:720",
@@ -17384,8 +17491,13 @@
                           "1080:1920",
                           "1440:1440",
                           "2200:940",
+                          "3840:2160",
+                          "2160:3840",
+                          "2880:2880",
+                          "4396:1884",
                           "auto_720p",
-                          "auto_1080p"
+                          "auto_1080p",
+                          "auto_4k"
                         ]
                       },
                       "duration": {
@@ -17495,7 +17607,11 @@
                         "type": "array",
                         "items": {}
                       },
-                      "model": { "type": "string", "const": "kling_4" }
+                      "model": { "type": "string", "const": "kling_4" },
+                      "hdr": {
+                        "description": "Generate 10-bit HDR output. Requires a 1080p or 4K ratio. Additional charges apply per output second. Defaults to false.",
+                        "type": "boolean"
+                      }
                     },
                     "required": ["videoUri", "promptText", "model"],
                     "additionalProperties": false
@@ -18546,12 +18662,33 @@
                         { "type": "string", "const": "INTERNAL.HDR_COMPOSE" },
                         { "type": "string", "const": "INTERNAL.RESOURCES" },
                         { "type": "string", "const": "INTERNAL" },
-                        { "type": "string", "const": "UNKNOWN" }
+                        { "type": "string", "const": "UNKNOWN" },
+                        {
+                          "type": "string",
+                          "const": "SAFETY.INPUT.PUBLIC_FIGURE_VOICE"
+                        },
+                        {
+                          "type": "string",
+                          "const": "INTERNAL.OUTPUT_MEDIA_INVALID"
+                        }
                       ]
                     },
                     "docUrl": {
                       "description": "A link to the public API documentation.",
                       "type": "string"
+                    },
+                    "reasonCode": {
+                      "description": "The model catalog reason code for the rejection when one applies, e.g. sunset when the requested model has reached its sunset date.",
+                      "type": "string",
+                      "enum": [
+                        "sunset",
+                        "admin_disabled",
+                        "runway_disabled",
+                        "not_purchased",
+                        "region_restricted",
+                        "upgrade",
+                        "capability_missing"
+                      ]
                     }
                   },
                   "required": ["error"],
@@ -21089,7 +21226,7 @@
                         "maxLength": 4000
                       },
                       "ratio": {
-                        "description": "The resolution of the output image, expressed as `<width>:<height>`. Use `auto_1k`, `auto_1.5k` or `auto_2k` to let the model pick the aspect ratio at a fixed resolution tier.",
+                        "description": "The resolution of the output image, expressed as `<width>:<height>`. Use `auto_1k`, `auto_1.5k`, `auto_2k` or `auto_4k` to let the model pick the aspect ratio at a fixed resolution tier. With `auto_4k`, the output takes the 4K aspect ratio nearest to the first reference image, or 1:1 without reference images.",
                         "type": "string",
                         "enum": [
                           "1024:1024",
@@ -21116,9 +21253,18 @@
                           "2496:1664",
                           "1664:2496",
                           "3136:1344",
+                          "2880:2880",
+                          "3264:2448",
+                          "2448:3264",
+                          "3840:2160",
+                          "2160:3840",
+                          "3504:2336",
+                          "2336:3504",
+                          "4368:1872",
                           "auto_1k",
                           "auto_1.5k",
-                          "auto_2k"
+                          "auto_2k",
+                          "auto_4k"
                         ]
                       },
                       "outputFormat": {
@@ -21464,6 +21610,159 @@
                       "model": { "type": "string", "const": "gemini_2.5_flash" }
                     },
                     "required": ["promptText", "ratio", "model"]
+                  },
+                  {
+                    "title": "ideogram_4_6",
+                    "type": "object",
+                    "properties": {
+                      "promptText": {
+                        "description": "Describe the image to generate, or the changes to make to the first reference image.",
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 10000
+                      },
+                      "quality": {
+                        "description": "How much rendering effort the model spends on each image. Defaults to `medium`. Credits per image at 2K / 4K: `very_low` 1 (2K only), `low` 3 / 6, `medium` 6 / 12, `high` 10 / 20. With reference images or `preciseEdit`: `medium` 6 / 20, `high` 22 / 60. Edits that keep the source size are billed at 4K when the source is larger than 2048×2048 pixels.",
+                        "type": "string",
+                        "enum": ["very_low", "low", "medium", "high"]
+                      },
+                      "magicPrompt": {
+                        "description": "Whether Ideogram rewrites the prompt to add detail before generating. Defaults to `auto`. Only `auto` is available with reference images.",
+                        "type": "string",
+                        "enum": ["auto", "on", "off"]
+                      },
+                      "background": {
+                        "description": "Use `transparent` to return a PNG with an alpha channel, or `opaque` for a solid background. Omit it to let the model decide. Not available with `maskUri` or `preciseEdit`.",
+                        "type": "string",
+                        "enum": ["transparent", "opaque"]
+                      },
+                      "seed": {
+                        "description": "A fixed seed reproduces the same result for the same request. Omit it for a random seed.",
+                        "type": "integer",
+                        "minimum": 0,
+                        "maximum": 2147483647
+                      },
+                      "ratio": {
+                        "description": "The resolution of the output image, expressed as `<width>:<height>`. Omit it or use `auto` to let the model choose a size around 2K. `4096:4096`, `4096:2304`, `2304:4096`, `4096:3072`, `3072:4096`, `3840:2560`, `2560:3840`, `3840:3072`, `3072:3840`, `4096:2048`, `2048:4096` are 4K and billed at the 4K price. Not available with `maskUri` or `preciseEdit`, which keep the size of the first reference image.",
+                        "type": "string",
+                        "enum": [
+                          "auto",
+                          "2048:2048",
+                          "2560:1440",
+                          "1440:2560",
+                          "2304:1728",
+                          "1728:2304",
+                          "2496:1664",
+                          "1664:2496",
+                          "2240:1792",
+                          "1792:2240",
+                          "2880:1440",
+                          "1440:2880",
+                          "4096:4096",
+                          "4096:2304",
+                          "2304:4096",
+                          "4096:3072",
+                          "3072:4096",
+                          "3840:2560",
+                          "2560:3840",
+                          "3840:3072",
+                          "3072:3840",
+                          "4096:2048",
+                          "2048:4096"
+                        ]
+                      },
+                      "referenceImages": {
+                        "description": "Up to 5 images. The first image is the one being edited and the rest are references.",
+                        "minItems": 0,
+                        "maxItems": 5,
+                        "type": "array",
+                        "items": {
+                          "title": "Ideogram46ReferenceImage",
+                          "type": "object",
+                          "properties": {
+                            "uri": {
+                              "description": "A HTTPS URL, Runway or data URI containing an encoded image. See [our docs](/assets/inputs#images) on image inputs for more information.",
+                              "example": "https://example.com/image.jpg",
+                              "anyOf": [
+                                {
+                                  "description": "A HTTPS URL, Runway upload URI, or base64 data URI (e.g. `data:image/png;base64,...`, up to 5MB) containing an encoded image. See [our docs](/assets/inputs#images) on image inputs for more information.",
+                                  "example": "https://example.com/image.jpg",
+                                  "type": "string",
+                                  "minLength": 13,
+                                  "maxLength": 2048,
+                                  "pattern": "^https:\\/\\/.*"
+                                },
+                                {
+                                  "description": "A Runway upload URI. See https://docs.dev.runwayml.com/assets/uploads for more information.",
+                                  "example": "runway://<token>",
+                                  "type": "string",
+                                  "minLength": 13,
+                                  "maxLength": 5000,
+                                  "pattern": "^runway:\\/\\/.*"
+                                },
+                                {
+                                  "description": "A data URI containing encoded media, up to 5MB.",
+                                  "example": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==",
+                                  "type": "string",
+                                  "minLength": 13,
+                                  "maxLength": 5242880,
+                                  "pattern": "^data:image\\/.*"
+                                }
+                              ]
+                            }
+                          },
+                          "required": ["uri"],
+                          "additionalProperties": false
+                        }
+                      },
+                      "preciseEdit": {
+                        "description": "When true, change part of the first reference image and keep its size. Requires at least one reference image, which may be up to 64 megapixels. Whole-image edits above 4,194,304 pixels are scaled down. Set `contextWindow` to edit a region at full source resolution.",
+                        "type": "boolean"
+                      },
+                      "contextWindow": {
+                        "description": "Precise-edit region: `none`, `auto` (requires `maskUri`), or `top,left,bottom,right` in original-image pixels, with exclusive maximum edges. A manual region preserves full resolution and all pixels outside it. All masked edit pixels must lie inside a manual region. Requires edit-window access.",
+                        "type": "string"
+                      },
+                      "maskUri": {
+                        "description": "A black-and-white mask the same size as the first reference image. Black areas are edited and white areas are preserved. Implies `preciseEdit`. Supports up to 3 additional reference images.",
+                        "example": "https://example.com/image.jpg",
+                        "anyOf": [
+                          {
+                            "description": "A HTTPS URL, Runway upload URI, or base64 data URI (e.g. `data:image/png;base64,...`, up to 5MB) containing an encoded image. See [our docs](/assets/inputs#images) on image inputs for more information.",
+                            "example": "https://example.com/image.jpg",
+                            "type": "string",
+                            "minLength": 13,
+                            "maxLength": 2048,
+                            "pattern": "^https:\\/\\/.*"
+                          },
+                          {
+                            "description": "A Runway upload URI. See https://docs.dev.runwayml.com/assets/uploads for more information.",
+                            "example": "runway://<token>",
+                            "type": "string",
+                            "minLength": 13,
+                            "maxLength": 5000,
+                            "pattern": "^runway:\\/\\/.*"
+                          },
+                          {
+                            "description": "A data URI containing encoded media, up to 5MB.",
+                            "example": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==",
+                            "type": "string",
+                            "minLength": 13,
+                            "maxLength": 5242880,
+                            "pattern": "^data:image\\/.*"
+                          }
+                        ]
+                      },
+                      "outputCount": {
+                        "description": "The number of images to generate. Increasing this number will affect the number of credits consumed by the generation.",
+                        "type": "integer",
+                        "minimum": 1,
+                        "maximum": 8
+                      },
+                      "model": { "type": "string", "const": "ideogram_4_6" }
+                    },
+                    "required": ["promptText", "model"],
+                    "additionalProperties": false
                   }
                 ],
                 "discriminator": { "propertyName": "model" }
@@ -21630,12 +21929,33 @@
                         { "type": "string", "const": "INTERNAL.HDR_COMPOSE" },
                         { "type": "string", "const": "INTERNAL.RESOURCES" },
                         { "type": "string", "const": "INTERNAL" },
-                        { "type": "string", "const": "UNKNOWN" }
+                        { "type": "string", "const": "UNKNOWN" },
+                        {
+                          "type": "string",
+                          "const": "SAFETY.INPUT.PUBLIC_FIGURE_VOICE"
+                        },
+                        {
+                          "type": "string",
+                          "const": "INTERNAL.OUTPUT_MEDIA_INVALID"
+                        }
                       ]
                     },
                     "docUrl": {
                       "description": "A link to the public API documentation.",
                       "type": "string"
+                    },
+                    "reasonCode": {
+                      "description": "The model catalog reason code for the rejection when one applies, e.g. sunset when the requested model has reached its sunset date.",
+                      "type": "string",
+                      "enum": [
+                        "sunset",
+                        "admin_disabled",
+                        "runway_disabled",
+                        "not_purchased",
+                        "region_restricted",
+                        "upgrade",
+                        "capability_missing"
+                      ]
                     }
                   },
                   "required": ["error"],
@@ -21922,12 +22242,33 @@
                         { "type": "string", "const": "INTERNAL.HDR_COMPOSE" },
                         { "type": "string", "const": "INTERNAL.RESOURCES" },
                         { "type": "string", "const": "INTERNAL" },
-                        { "type": "string", "const": "UNKNOWN" }
+                        { "type": "string", "const": "UNKNOWN" },
+                        {
+                          "type": "string",
+                          "const": "SAFETY.INPUT.PUBLIC_FIGURE_VOICE"
+                        },
+                        {
+                          "type": "string",
+                          "const": "INTERNAL.OUTPUT_MEDIA_INVALID"
+                        }
                       ]
                     },
                     "docUrl": {
                       "description": "A link to the public API documentation.",
                       "type": "string"
+                    },
+                    "reasonCode": {
+                      "description": "The model catalog reason code for the rejection when one applies, e.g. sunset when the requested model has reached its sunset date.",
+                      "type": "string",
+                      "enum": [
+                        "sunset",
+                        "admin_disabled",
+                        "runway_disabled",
+                        "not_purchased",
+                        "region_restricted",
+                        "upgrade",
+                        "capability_missing"
+                      ]
                     }
                   },
                   "required": ["error"],
@@ -22274,12 +22615,33 @@
                         { "type": "string", "const": "INTERNAL.HDR_COMPOSE" },
                         { "type": "string", "const": "INTERNAL.RESOURCES" },
                         { "type": "string", "const": "INTERNAL" },
-                        { "type": "string", "const": "UNKNOWN" }
+                        { "type": "string", "const": "UNKNOWN" },
+                        {
+                          "type": "string",
+                          "const": "SAFETY.INPUT.PUBLIC_FIGURE_VOICE"
+                        },
+                        {
+                          "type": "string",
+                          "const": "INTERNAL.OUTPUT_MEDIA_INVALID"
+                        }
                       ]
                     },
                     "docUrl": {
                       "description": "A link to the public API documentation.",
                       "type": "string"
+                    },
+                    "reasonCode": {
+                      "description": "The model catalog reason code for the rejection when one applies, e.g. sunset when the requested model has reached its sunset date.",
+                      "type": "string",
+                      "enum": [
+                        "sunset",
+                        "admin_disabled",
+                        "runway_disabled",
+                        "not_purchased",
+                        "region_restricted",
+                        "upgrade",
+                        "capability_missing"
+                      ]
                     }
                   },
                   "required": ["error"],
@@ -22336,7 +22698,7 @@
                     "type": "object",
                     "properties": {
                       "videoUri": {
-                        "description": "The SDR input video to upconvert. Must be 30 seconds or shorter.",
+                        "description": "The SDR input video to upconvert. Must be 30 seconds or shorter, and at most 8000px on each side and at most 16,777,216 pixels per frame (e.g. 4096x4096).",
                         "example": "https://example.com/video.mp4",
                         "anyOf": [
                           {
@@ -22551,12 +22913,33 @@
                         { "type": "string", "const": "INTERNAL.HDR_COMPOSE" },
                         { "type": "string", "const": "INTERNAL.RESOURCES" },
                         { "type": "string", "const": "INTERNAL" },
-                        { "type": "string", "const": "UNKNOWN" }
+                        { "type": "string", "const": "UNKNOWN" },
+                        {
+                          "type": "string",
+                          "const": "SAFETY.INPUT.PUBLIC_FIGURE_VOICE"
+                        },
+                        {
+                          "type": "string",
+                          "const": "INTERNAL.OUTPUT_MEDIA_INVALID"
+                        }
                       ]
                     },
                     "docUrl": {
                       "description": "A link to the public API documentation.",
                       "type": "string"
+                    },
+                    "reasonCode": {
+                      "description": "The model catalog reason code for the rejection when one applies, e.g. sunset when the requested model has reached its sunset date.",
+                      "type": "string",
+                      "enum": [
+                        "sunset",
+                        "admin_disabled",
+                        "runway_disabled",
+                        "not_purchased",
+                        "region_restricted",
+                        "upgrade",
+                        "capability_missing"
+                      ]
                     }
                   },
                   "required": ["error"],
@@ -22957,12 +23340,33 @@
                         { "type": "string", "const": "INTERNAL.HDR_COMPOSE" },
                         { "type": "string", "const": "INTERNAL.RESOURCES" },
                         { "type": "string", "const": "INTERNAL" },
-                        { "type": "string", "const": "UNKNOWN" }
+                        { "type": "string", "const": "UNKNOWN" },
+                        {
+                          "type": "string",
+                          "const": "SAFETY.INPUT.PUBLIC_FIGURE_VOICE"
+                        },
+                        {
+                          "type": "string",
+                          "const": "INTERNAL.OUTPUT_MEDIA_INVALID"
+                        }
                       ]
                     },
                     "docUrl": {
                       "description": "A link to the public API documentation.",
                       "type": "string"
+                    },
+                    "reasonCode": {
+                      "description": "The model catalog reason code for the rejection when one applies, e.g. sunset when the requested model has reached its sunset date.",
+                      "type": "string",
+                      "enum": [
+                        "sunset",
+                        "admin_disabled",
+                        "runway_disabled",
+                        "not_purchased",
+                        "region_restricted",
+                        "upgrade",
+                        "capability_missing"
+                      ]
                     }
                   },
                   "required": ["error"],
@@ -23330,12 +23734,33 @@
                         { "type": "string", "const": "INTERNAL.HDR_COMPOSE" },
                         { "type": "string", "const": "INTERNAL.RESOURCES" },
                         { "type": "string", "const": "INTERNAL" },
-                        { "type": "string", "const": "UNKNOWN" }
+                        { "type": "string", "const": "UNKNOWN" },
+                        {
+                          "type": "string",
+                          "const": "SAFETY.INPUT.PUBLIC_FIGURE_VOICE"
+                        },
+                        {
+                          "type": "string",
+                          "const": "INTERNAL.OUTPUT_MEDIA_INVALID"
+                        }
                       ]
                     },
                     "docUrl": {
                       "description": "A link to the public API documentation.",
                       "type": "string"
+                    },
+                    "reasonCode": {
+                      "description": "The model catalog reason code for the rejection when one applies, e.g. sunset when the requested model has reached its sunset date.",
+                      "type": "string",
+                      "enum": [
+                        "sunset",
+                        "admin_disabled",
+                        "runway_disabled",
+                        "not_purchased",
+                        "region_restricted",
+                        "upgrade",
+                        "capability_missing"
+                      ]
                     }
                   },
                   "required": ["error"],
@@ -23630,12 +24055,33 @@
                         { "type": "string", "const": "INTERNAL.HDR_COMPOSE" },
                         { "type": "string", "const": "INTERNAL.RESOURCES" },
                         { "type": "string", "const": "INTERNAL" },
-                        { "type": "string", "const": "UNKNOWN" }
+                        { "type": "string", "const": "UNKNOWN" },
+                        {
+                          "type": "string",
+                          "const": "SAFETY.INPUT.PUBLIC_FIGURE_VOICE"
+                        },
+                        {
+                          "type": "string",
+                          "const": "INTERNAL.OUTPUT_MEDIA_INVALID"
+                        }
                       ]
                     },
                     "docUrl": {
                       "description": "A link to the public API documentation.",
                       "type": "string"
+                    },
+                    "reasonCode": {
+                      "description": "The model catalog reason code for the rejection when one applies, e.g. sunset when the requested model has reached its sunset date.",
+                      "type": "string",
+                      "enum": [
+                        "sunset",
+                        "admin_disabled",
+                        "runway_disabled",
+                        "not_purchased",
+                        "region_restricted",
+                        "upgrade",
+                        "capability_missing"
+                      ]
                     }
                   },
                   "required": ["error"],
@@ -24021,12 +24467,33 @@
                         { "type": "string", "const": "INTERNAL.HDR_COMPOSE" },
                         { "type": "string", "const": "INTERNAL.RESOURCES" },
                         { "type": "string", "const": "INTERNAL" },
-                        { "type": "string", "const": "UNKNOWN" }
+                        { "type": "string", "const": "UNKNOWN" },
+                        {
+                          "type": "string",
+                          "const": "SAFETY.INPUT.PUBLIC_FIGURE_VOICE"
+                        },
+                        {
+                          "type": "string",
+                          "const": "INTERNAL.OUTPUT_MEDIA_INVALID"
+                        }
                       ]
                     },
                     "docUrl": {
                       "description": "A link to the public API documentation.",
                       "type": "string"
+                    },
+                    "reasonCode": {
+                      "description": "The model catalog reason code for the rejection when one applies, e.g. sunset when the requested model has reached its sunset date.",
+                      "type": "string",
+                      "enum": [
+                        "sunset",
+                        "admin_disabled",
+                        "runway_disabled",
+                        "not_purchased",
+                        "region_restricted",
+                        "upgrade",
+                        "capability_missing"
+                      ]
                     }
                   },
                   "required": ["error"],
@@ -24678,6 +25145,155 @@
                       "model": { "type": "string", "const": "eleven_v3" }
                     },
                     "required": ["promptText", "voice", "model"]
+                  },
+                  {
+                    "title": "eleven_v4_turbo",
+                    "type": "object",
+                    "properties": {
+                      "promptText": {
+                        "description": "The text to convert to speech. You can include expressive audio tags like [laughs], [whispers], or [pause] in the script.",
+                        "type": "string",
+                        "minLength": 1
+                      },
+                      "voice": {
+                        "description": "The voice to use for the generated speech.",
+                        "oneOf": [
+                          {
+                            "title": "RunwayPresetVoice",
+                            "description": "A voice preset from the RunwayML API.",
+                            "type": "object",
+                            "properties": {
+                              "type": {
+                                "type": "string",
+                                "const": "runway-preset"
+                              },
+                              "presetId": {
+                                "description": "The preset voice ID to use for the generated speech.",
+                                "type": "string",
+                                "enum": [
+                                  "Maya",
+                                  "Arjun",
+                                  "Serene",
+                                  "Bernard",
+                                  "Billy",
+                                  "Mark",
+                                  "Clint",
+                                  "Mabel",
+                                  "Chad",
+                                  "Leslie",
+                                  "Eleanor",
+                                  "Elias",
+                                  "Elliot",
+                                  "Grungle",
+                                  "Brodie",
+                                  "Sandra",
+                                  "Kirk",
+                                  "Kylie",
+                                  "Lara",
+                                  "Lisa",
+                                  "Malachi",
+                                  "Marlene",
+                                  "Martin",
+                                  "Miriam",
+                                  "Monster",
+                                  "Paula",
+                                  "Pip",
+                                  "Rusty",
+                                  "Ragnar",
+                                  "Xylar",
+                                  "Maggie",
+                                  "Jack",
+                                  "Katie",
+                                  "Noah",
+                                  "James",
+                                  "Rina",
+                                  "Ella",
+                                  "Mariah",
+                                  "Frank",
+                                  "Claudia",
+                                  "Niki",
+                                  "Vincent",
+                                  "Kendrick",
+                                  "Myrna",
+                                  "Tom",
+                                  "Wanda",
+                                  "Benjamin",
+                                  "Kiana",
+                                  "Rachel"
+                                ]
+                              }
+                            },
+                            "required": ["type", "presetId"]
+                          },
+                          {
+                            "title": "CustomTextToSpeechVoice",
+                            "description": "A custom voice belonging to the authenticated organization.",
+                            "type": "object",
+                            "properties": {
+                              "type": { "type": "string", "const": "custom" },
+                              "id": {
+                                "description": "The ID of a custom voice created via the Voices API.",
+                                "type": "string",
+                                "format": "uuid",
+                                "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-4[0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12})$"
+                              }
+                            },
+                            "required": ["type", "id"]
+                          }
+                        ],
+                        "discriminator": { "propertyName": "type" }
+                      },
+                      "stability": {
+                        "description": "Voice stability. Lower values allow broader emotional range; higher values are steadier.",
+                        "type": "number",
+                        "minimum": 0,
+                        "maximum": 1
+                      },
+                      "similarityBoost": {
+                        "description": "How closely the output tracks the original speaker.",
+                        "type": "number",
+                        "minimum": 0,
+                        "maximum": 1
+                      },
+                      "style": {
+                        "description": "Style exaggeration. Higher values amplify the speaker style.",
+                        "type": "number",
+                        "minimum": 0,
+                        "maximum": 1
+                      },
+                      "speed": {
+                        "description": "Speech speed multiplier. Values below 1 slow the speech down, and values above 1 speed it up.",
+                        "type": "number",
+                        "minimum": 0.7,
+                        "maximum": 1.2
+                      },
+                      "useSpeakerBoost": {
+                        "description": "Boost similarity to the original speaker at a small latency cost.",
+                        "type": "boolean"
+                      },
+                      "languageCode": {
+                        "description": "Language code to enforce pronunciation, such as \"en\" or \"pt\". A regional code such as \"pt-BR\" is read as its language.",
+                        "type": "string",
+                        "minLength": 2,
+                        "maxLength": 16
+                      },
+                      "previousText": {
+                        "description": "Text that comes before this request, so the speech can continue from an earlier generation.",
+                        "type": "string"
+                      },
+                      "nextText": {
+                        "description": "Text that comes after this request, so the speech can lead into a later generation.",
+                        "type": "string"
+                      },
+                      "seed": {
+                        "description": "Optional seed for more consistent output. The same seed and settings tend to sound alike, but it is not guaranteed.",
+                        "type": "integer",
+                        "minimum": 0,
+                        "maximum": 4294967295
+                      },
+                      "model": { "type": "string", "const": "eleven_v4_turbo" }
+                    },
+                    "required": ["promptText", "voice", "model"]
                   }
                 ],
                 "discriminator": { "propertyName": "model" }
@@ -24844,12 +25460,33 @@
                         { "type": "string", "const": "INTERNAL.HDR_COMPOSE" },
                         { "type": "string", "const": "INTERNAL.RESOURCES" },
                         { "type": "string", "const": "INTERNAL" },
-                        { "type": "string", "const": "UNKNOWN" }
+                        { "type": "string", "const": "UNKNOWN" },
+                        {
+                          "type": "string",
+                          "const": "SAFETY.INPUT.PUBLIC_FIGURE_VOICE"
+                        },
+                        {
+                          "type": "string",
+                          "const": "INTERNAL.OUTPUT_MEDIA_INVALID"
+                        }
                       ]
                     },
                     "docUrl": {
                       "description": "A link to the public API documentation.",
                       "type": "string"
+                    },
+                    "reasonCode": {
+                      "description": "The model catalog reason code for the rejection when one applies, e.g. sunset when the requested model has reached its sunset date.",
+                      "type": "string",
+                      "enum": [
+                        "sunset",
+                        "admin_disabled",
+                        "runway_disabled",
+                        "not_purchased",
+                        "region_restricted",
+                        "upgrade",
+                        "capability_missing"
+                      ]
                     }
                   },
                   "required": ["error"],
@@ -25095,12 +25732,33 @@
                         { "type": "string", "const": "INTERNAL.HDR_COMPOSE" },
                         { "type": "string", "const": "INTERNAL.RESOURCES" },
                         { "type": "string", "const": "INTERNAL" },
-                        { "type": "string", "const": "UNKNOWN" }
+                        { "type": "string", "const": "UNKNOWN" },
+                        {
+                          "type": "string",
+                          "const": "SAFETY.INPUT.PUBLIC_FIGURE_VOICE"
+                        },
+                        {
+                          "type": "string",
+                          "const": "INTERNAL.OUTPUT_MEDIA_INVALID"
+                        }
                       ]
                     },
                     "docUrl": {
                       "description": "A link to the public API documentation.",
                       "type": "string"
+                    },
+                    "reasonCode": {
+                      "description": "The model catalog reason code for the rejection when one applies, e.g. sunset when the requested model has reached its sunset date.",
+                      "type": "string",
+                      "enum": [
+                        "sunset",
+                        "admin_disabled",
+                        "runway_disabled",
+                        "not_purchased",
+                        "region_restricted",
+                        "upgrade",
+                        "capability_missing"
+                      ]
                     }
                   },
                   "required": ["error"],
@@ -25406,12 +26064,33 @@
                         { "type": "string", "const": "INTERNAL.HDR_COMPOSE" },
                         { "type": "string", "const": "INTERNAL.RESOURCES" },
                         { "type": "string", "const": "INTERNAL" },
-                        { "type": "string", "const": "UNKNOWN" }
+                        { "type": "string", "const": "UNKNOWN" },
+                        {
+                          "type": "string",
+                          "const": "SAFETY.INPUT.PUBLIC_FIGURE_VOICE"
+                        },
+                        {
+                          "type": "string",
+                          "const": "INTERNAL.OUTPUT_MEDIA_INVALID"
+                        }
                       ]
                     },
                     "docUrl": {
                       "description": "A link to the public API documentation.",
                       "type": "string"
+                    },
+                    "reasonCode": {
+                      "description": "The model catalog reason code for the rejection when one applies, e.g. sunset when the requested model has reached its sunset date.",
+                      "type": "string",
+                      "enum": [
+                        "sunset",
+                        "admin_disabled",
+                        "runway_disabled",
+                        "not_purchased",
+                        "region_restricted",
+                        "upgrade",
+                        "capability_missing"
+                      ]
                     }
                   },
                   "required": ["error"],
@@ -25668,12 +26347,33 @@
                         { "type": "string", "const": "INTERNAL.HDR_COMPOSE" },
                         { "type": "string", "const": "INTERNAL.RESOURCES" },
                         { "type": "string", "const": "INTERNAL" },
-                        { "type": "string", "const": "UNKNOWN" }
+                        { "type": "string", "const": "UNKNOWN" },
+                        {
+                          "type": "string",
+                          "const": "SAFETY.INPUT.PUBLIC_FIGURE_VOICE"
+                        },
+                        {
+                          "type": "string",
+                          "const": "INTERNAL.OUTPUT_MEDIA_INVALID"
+                        }
                       ]
                     },
                     "docUrl": {
                       "description": "A link to the public API documentation.",
                       "type": "string"
+                    },
+                    "reasonCode": {
+                      "description": "The model catalog reason code for the rejection when one applies, e.g. sunset when the requested model has reached its sunset date.",
+                      "type": "string",
+                      "enum": [
+                        "sunset",
+                        "admin_disabled",
+                        "runway_disabled",
+                        "not_purchased",
+                        "region_restricted",
+                        "upgrade",
+                        "capability_missing"
+                      ]
                     }
                   },
                   "required": ["error"],
@@ -26036,6 +26736,10 @@
                           }
                         },
                         "additionalProperties": false
+                      },
+                      "hdr": {
+                        "description": "Request 10-bit HDR output. Only HDR-capable models are eligible; use 1080p or 4k resolution. Additional charges apply.",
+                        "type": "boolean"
                       }
                     },
                     "additionalProperties": false
@@ -26395,7 +27099,7 @@
                         "maximum": 10
                       },
                       "seed": {
-                        "description": "A seed for reproducible generation. Only gen4_image and gen4_image_turbo accept this field.",
+                        "description": "A seed for reproducible generation. Models that do not accept a seed, or whose seed range does not include this value, are excluded.",
                         "type": "integer",
                         "minimum": 0,
                         "maximum": 4294967295
@@ -27438,7 +28142,7 @@
             "in": "query",
             "required": false,
             "schema": { "type": "string" },
-            "description": "Restrict results to these audit log actions, as a comma-separated list of up to 50 actions. Allowed values: `AgentArtifactCommentCreated`, `AgentArtifactCreated`, `AgentArtifactVersionSaved`, `AgentArtifactSessionAttached`, `AgentArtifactSessionDetached`, `UserLogin`, `PasswordChanged`, `EmailChangeRequested`, `EmailChanged`, `UserRegistered`, `UserAccountDeleted`, `WorkspaceCreated`, `WorkspaceDeleted`, `MemberInvited`, `MemberInviteReminderSent`, `MemberRemoved`, `MemberRoleChanged`, `InviteAccepted`, `MemberJoinedViaDomain`, `TeamSettingsUpdated`, `InviteLinkToggled`, `UserGroupCreated`, `UserGroupUpdated`, `UserGroupDeleted`, `UserGroupArchived`, `UserGroupRestored`, `UserGroupMemberAdded`, `UserGroupMemberRemoved`, `UserGroupCreditCapUpdated`, `UserGroupVisibilityUpdated`, `SSOLogin`, `SSOUserProvisioned`, `SSOConfigCreated`, `SSOUserAutoAddedToTeam`, `SSODomainRegistrationCloned`, `AssetCreated`, `AssetUpdated`, `AssetDeleted`, `AssetDownloaded`, `AssetShared`, `AssetUnshared`, `CommentCreated`, `CommentEdited`, `CommentDeleted`, `CommentAgentCallRun`, `CommentRemovedByModerator`, `CommentRestoredByModerator`, `CommentRemovalReasonChanged`, `PermissionGranted`, `PermissionUpdated`, `PermissionRevoked`, `PermissionAccepted`, `SubscriptionCancelled`, `SubscriptionReactivatedWithOffer`, `SubscriptionPlanSwitched`, `CreditsTransferred`, `SeatsTransferred`, `SessionShared`, `SessionUnshared`, `SessionMadePrivateByAdmin`, `VideoProjectShared`, `VideoProjectUnshared`, `BrandKitShared`, `BrandKitUnshared`, `AgentCustomSkillCreated`, `AgentCustomSkillDeleted`, `AgentCustomSkillShared`, `AgentCustomSkillUnshared`, `AgentSessionShared`, `AgentSessionUnshared`, `AgentConnectorLinkTokenCreated`, `AgentConnectorConnected`, `AgentConnectorDisconnected`, `AgentConnectorAssetExported`, `AgentConnectorSessionEnabled`, `AgentConnectorSessionDisabled`, `GenerationCreated`, `StudioSessionOpened`, `AppStudioAiRunOpened`, `AppStudioAppCreated`, `AppStudioAppPublished`, `AppStudioAppVisibilityChanged`, `AppStudioAppRenamed`, `AppStudioAppDeleted`, `AppStudioAppCoOwnerChanged`, `AppStudioAppSecretChanged`, `AppStudioAppRunwayAccessGranted`, `AppStudioAppRunwayAccessRevoked`, `AppStudioConnectorConnected`, `AppStudioConnectorDisconnected`, `AppStudioConnectorAppGranted`, `AppStudioConnectorAppRevoked`, `AppStudioConnectorPolicyChanged`, `AppStudioConnectorToolCalled`, `AccountLinkCreated`, `AccountLinkDeleted`, `AdConnectionAuthorizationStarted`, `AdConnectionConnected`, `AdAccountSelectionUpdated`, `AdAccountSyncRequested`, `AdConnectionDisconnected`, `AdWorkspaceOnboardingUpdated`, `AdCreativeReviewSubmitted`, `AdCreativeReviewCancelled`, `AdCreativeReviewDecided`, `AdCreativeApprovalRevoked`, `AdCreativeArchived`, `AdCreativeUnarchived`, `AdPublishBatchQueued`, `AdPublishBatchCancelled`, `AdPublishBatchRetried`, `AdStatusChanged`, `AdCampaignSetupDrafted`, `AdCampaignSetupDiscarded`, `AdCampaignSetupConfirmed`, `AdCampaignSetupCancelled`, `AdCampaignSetupRetried`, `OrganizationSettingsUpdated`, `OrganizationDisabledModelsUpdated`, `OrganizationAgentSandboxUpdated`, `OrganizationApiAccountReleased`, `OrganizationApiAccountMemberInvited`, `OrganizationApiAccountMemberRoleChanged`, `OrganizationApiAccountMemberRemoved`, `WorkspaceCountryLockUpdated`, `WorkspaceTagCreated`, `WorkspaceTagUpdated`, `WorkspaceTagDeleted`, `WorkspaceTagAssigned`, `WorkspaceTagUnassigned`, `MeteredBillingConfigUpdated`, `MeteredBillingRefillTriggered`, `MeteredBillingRetryTriggered`, `EnterpriseSpendCapEnforcementUpdated`, `OnboardingBonusGranted`, `PromotionCreditsGranted`, `AwsMarketplaceEnterpriseSubscriptionLinked`."
+            "description": "Restrict results to these audit log actions, as a comma-separated list of up to 50 actions. Allowed values: `AgentArtifactCommentCreated`, `AgentArtifactCommentDeleted`, `AgentArtifactCreated`, `AgentArtifactVersionSaved`, `AgentArtifactSessionAttached`, `AgentArtifactSessionDetached`, `UserLogin`, `PasswordChanged`, `EmailChangeRequested`, `EmailChanged`, `UserRegistered`, `UserAccountDeleted`, `WorkspaceCreated`, `WorkspaceDeleted`, `MemberInvited`, `MemberInviteReminderSent`, `MemberRemoved`, `MemberRoleChanged`, `InviteAccepted`, `MemberJoinedViaDomain`, `TeamSettingsUpdated`, `InviteLinkToggled`, `UserGroupCreated`, `UserGroupUpdated`, `UserGroupDeleted`, `UserGroupArchived`, `UserGroupRestored`, `UserGroupMemberAdded`, `UserGroupMemberRemoved`, `UserGroupCreditCapUpdated`, `UserGroupVisibilityUpdated`, `SSOLogin`, `SSOUserProvisioned`, `SSOConfigCreated`, `SSOUserAutoAddedToTeam`, `SSODomainRegistrationCloned`, `AssetCreated`, `AssetUpdated`, `AssetDeleted`, `AssetDownloaded`, `AssetShared`, `AssetUnshared`, `CommentCreated`, `CommentEdited`, `CommentDeleted`, `CommentAgentCallRun`, `CommentRemovedByModerator`, `CommentRestoredByModerator`, `CommentRemovalReasonChanged`, `PermissionGranted`, `PermissionUpdated`, `PermissionRevoked`, `PermissionAccepted`, `SubscriptionCancelled`, `SubscriptionReactivatedWithOffer`, `SubscriptionPlanSwitched`, `CreditsTransferred`, `SeatsTransferred`, `SessionShared`, `SessionUnshared`, `SessionMadePrivateByAdmin`, `VideoProjectShared`, `VideoProjectUnshared`, `BrandKitShared`, `BrandKitUnshared`, `AgentCustomSkillCreated`, `AgentCustomSkillDeleted`, `AgentCustomSkillShared`, `AgentCustomSkillUnshared`, `AgentSessionShared`, `AgentSessionUnshared`, `AgentConnectorLinkTokenCreated`, `AgentConnectorConnected`, `AgentConnectorDisconnected`, `AgentConnectorAssetExported`, `AgentConnectorSessionEnabled`, `AgentConnectorSessionDisabled`, `GenerationCreated`, `StudioSessionOpened`, `AppStudioAiRunOpened`, `AppStudioAppCreated`, `AppStudioAppPublished`, `AppStudioAppVisibilityChanged`, `AppStudioAppRenamed`, `AppStudioAppDeleted`, `AppStudioAppCoOwnerChanged`, `AppStudioAppSecretChanged`, `AppStudioAppRunwayAccessGranted`, `AppStudioAppRunwayAccessRevoked`, `AppStudioConnectorConnected`, `AppStudioConnectorDisconnected`, `AppStudioConnectorAppGranted`, `AppStudioConnectorAppRevoked`, `AppStudioConnectorPolicyChanged`, `AppStudioConnectorToolCalled`, `AccountLinkCreated`, `AccountLinkDeleted`, `AdConnectionAuthorizationStarted`, `AdConnectionConnected`, `AdAccountSelectionUpdated`, `AdAccountSyncRequested`, `AdConnectionDisconnected`, `AdWorkspaceOnboardingUpdated`, `AdCreativeReviewSubmitted`, `AdCreativeReviewCancelled`, `AdCreativeReviewDecided`, `AdCreativeApprovalRevoked`, `AdCreativeArchived`, `AdCreativeUnarchived`, `AdCreativeCopyUpdated`, `AdPublishBatchQueued`, `AdPublishBatchCancelled`, `AdPublishBatchRetried`, `AdStatusChanged`, `AdCampaignSetupDrafted`, `AdCampaignSetupDiscarded`, `AdCampaignSetupConfirmed`, `AdCampaignSetupCancelled`, `AdCampaignSetupRetried`, `OrganizationSettingsUpdated`, `OrganizationDisabledModelsUpdated`, `OrganizationAgentSandboxUpdated`, `OrganizationApiAccountReleased`, `OrganizationApiAccountMemberInvited`, `OrganizationApiAccountMemberRoleChanged`, `OrganizationApiAccountMemberRemoved`, `WorkspaceCountryLockUpdated`, `WorkspaceTagCreated`, `WorkspaceTagUpdated`, `WorkspaceTagDeleted`, `WorkspaceTagAssigned`, `WorkspaceTagUnassigned`, `MeteredBillingConfigUpdated`, `MeteredBillingRefillTriggered`, `MeteredBillingRetryTriggered`, `EnterpriseSpendCapEnforcementUpdated`, `OnboardingBonusGranted`, `PromotionCreditsGranted`, `CreditsGranted`, `SpendCapAmountChanged`, `AwsMarketplaceEnterpriseSubscriptionLinked`."
           },
           {
             "name": "actorEmails",
@@ -27502,6 +28206,7 @@
                             "type": "string",
                             "enum": [
                               "AgentArtifactCommentCreated",
+                              "AgentArtifactCommentDeleted",
                               "AgentArtifactCreated",
                               "AgentArtifactVersionSaved",
                               "AgentArtifactSessionAttached",
@@ -27609,6 +28314,7 @@
                               "AdCreativeApprovalRevoked",
                               "AdCreativeArchived",
                               "AdCreativeUnarchived",
+                              "AdCreativeCopyUpdated",
                               "AdPublishBatchQueued",
                               "AdPublishBatchCancelled",
                               "AdPublishBatchRetried",
@@ -27637,6 +28343,8 @@
                               "EnterpriseSpendCapEnforcementUpdated",
                               "OnboardingBonusGranted",
                               "PromotionCreditsGranted",
+                              "CreditsGranted",
+                              "SpendCapAmountChanged",
                               "AwsMarketplaceEnterpriseSubscriptionLinked"
                             ]
                           },
@@ -27913,7 +28621,19 @@
                                   { "type": "string" },
                                   { "type": "null" }
                                 ]
-                              }
+                              },
+                              "Models changed": {
+                                "type": "array",
+                                "items": { "type": "string" }
+                              },
+                              "From workspace": { "type": "string" },
+                              "To workspace": { "type": "string" },
+                              "Previous spend cap": { "type": "number" },
+                              "Spend cap used": { "type": "number" },
+                              "Contract start": { "type": "string" },
+                              "Contract end": { "type": "string" },
+                              "Ad revision ID": { "type": "string" },
+                              "Ad revision number": { "type": "string" }
                             },
                             "additionalProperties": false
                           }
@@ -28005,6 +28725,7 @@
                       "type": "string",
                       "enum": [
                         "AgentArtifactCommentCreated",
+                        "AgentArtifactCommentDeleted",
                         "AgentArtifactCreated",
                         "AgentArtifactVersionSaved",
                         "AgentArtifactSessionAttached",
@@ -28112,6 +28833,7 @@
                         "AdCreativeApprovalRevoked",
                         "AdCreativeArchived",
                         "AdCreativeUnarchived",
+                        "AdCreativeCopyUpdated",
                         "AdPublishBatchQueued",
                         "AdPublishBatchCancelled",
                         "AdPublishBatchRetried",
@@ -28140,6 +28862,8 @@
                         "EnterpriseSpendCapEnforcementUpdated",
                         "OnboardingBonusGranted",
                         "PromotionCreditsGranted",
+                        "CreditsGranted",
+                        "SpendCapAmountChanged",
                         "AwsMarketplaceEnterpriseSubscriptionLinked"
                       ]
                     },
@@ -28364,7 +29088,19 @@
                         "Files moved": { "type": "number" },
                         "Previously shared in project": {
                           "anyOf": [{ "type": "string" }, { "type": "null" }]
-                        }
+                        },
+                        "Models changed": {
+                          "type": "array",
+                          "items": { "type": "string" }
+                        },
+                        "From workspace": { "type": "string" },
+                        "To workspace": { "type": "string" },
+                        "Previous spend cap": { "type": "number" },
+                        "Spend cap used": { "type": "number" },
+                        "Contract start": { "type": "string" },
+                        "Contract end": { "type": "string" },
+                        "Ad revision ID": { "type": "string" },
+                        "Ad revision number": { "type": "string" }
                       },
                       "additionalProperties": false
                     },
@@ -28648,6 +29384,9 @@
                             "title": "ModelVariant",
                             "type": "string",
                             "enum": [
+                              "trellis_2",
+                              "hunyuan_3d_3_1_pro",
+                              "tripo3d_h3_1",
                               "gen4.5",
                               "gen3a_turbo",
                               "gen4_turbo",
@@ -28684,6 +29423,7 @@
                               "seed_audio",
                               "eleven_v3",
                               "eleven_v4",
+                              "eleven_v4_turbo",
                               "gemini_3.8_flash_tts",
                               "gemini_3.8_flash_lite_tts",
                               "eleven_text_to_sound_v2",
@@ -28692,7 +29432,6 @@
                               "eleven_voice_isolation",
                               "eleven_voice_dubbing",
                               "eleven_multilingual_sts_v2",
-                              "eleven_scribe_v2",
                               "gwm1_avatars",
                               "gwm1_avatar_async_audio_to_video",
                               "gwm1_avatar_async_text_to_video",
@@ -28717,6 +29456,7 @@
                               "bria_fibo_edit_1_5",
                               "ideogram_4_0",
                               "ideogram_4_5",
+                              "ideogram_4_6",
                               "magnific_precision_upscaler_v2",
                               "magnific_video_upscaler_creative",
                               "ruby",
@@ -28797,6 +29537,9 @@
                             "title": "ModelVariant",
                             "type": "string",
                             "enum": [
+                              "trellis_2",
+                              "hunyuan_3d_3_1_pro",
+                              "tripo3d_h3_1",
                               "gen4.5",
                               "gen3a_turbo",
                               "gen4_turbo",
@@ -28833,6 +29576,7 @@
                               "seed_audio",
                               "eleven_v3",
                               "eleven_v4",
+                              "eleven_v4_turbo",
                               "gemini_3.8_flash_tts",
                               "gemini_3.8_flash_lite_tts",
                               "eleven_text_to_sound_v2",
@@ -28841,7 +29585,6 @@
                               "eleven_voice_isolation",
                               "eleven_voice_dubbing",
                               "eleven_multilingual_sts_v2",
-                              "eleven_scribe_v2",
                               "gwm1_avatars",
                               "gwm1_avatar_async_audio_to_video",
                               "gwm1_avatar_async_text_to_video",
@@ -28866,6 +29609,7 @@
                               "bria_fibo_edit_1_5",
                               "ideogram_4_0",
                               "ideogram_4_5",
+                              "ideogram_4_6",
                               "magnific_precision_upscaler_v2",
                               "magnific_video_upscaler_creative",
                               "ruby",
@@ -29009,6 +29753,9 @@
                                   "description": "The model that credits were spent on.",
                                   "type": "string",
                                   "enum": [
+                                    "trellis_2",
+                                    "hunyuan_3d_3_1_pro",
+                                    "tripo3d_h3_1",
                                     "gen4.5",
                                     "gen3a_turbo",
                                     "gen4_turbo",
@@ -29045,6 +29792,7 @@
                                     "seed_audio",
                                     "eleven_v3",
                                     "eleven_v4",
+                                    "eleven_v4_turbo",
                                     "gemini_3.8_flash_tts",
                                     "gemini_3.8_flash_lite_tts",
                                     "eleven_text_to_sound_v2",
@@ -29053,7 +29801,6 @@
                                     "eleven_voice_isolation",
                                     "eleven_voice_dubbing",
                                     "eleven_multilingual_sts_v2",
-                                    "eleven_scribe_v2",
                                     "gwm1_avatars",
                                     "gwm1_avatar_async_audio_to_video",
                                     "gwm1_avatar_async_text_to_video",
@@ -29078,6 +29825,7 @@
                                     "bria_fibo_edit_1_5",
                                     "ideogram_4_0",
                                     "ideogram_4_5",
+                                    "ideogram_4_6",
                                     "magnific_precision_upscaler_v2",
                                     "magnific_video_upscaler_creative",
                                     "ruby",
@@ -29126,6 +29874,9 @@
                         "description": "A model that was used during the queried time range.",
                         "type": "string",
                         "enum": [
+                          "trellis_2",
+                          "hunyuan_3d_3_1_pro",
+                          "tripo3d_h3_1",
                           "gen4.5",
                           "gen3a_turbo",
                           "gen4_turbo",
@@ -29162,6 +29913,7 @@
                           "seed_audio",
                           "eleven_v3",
                           "eleven_v4",
+                          "eleven_v4_turbo",
                           "gemini_3.8_flash_tts",
                           "gemini_3.8_flash_lite_tts",
                           "eleven_text_to_sound_v2",
@@ -29170,7 +29922,6 @@
                           "eleven_voice_isolation",
                           "eleven_voice_dubbing",
                           "eleven_multilingual_sts_v2",
-                          "eleven_scribe_v2",
                           "gwm1_avatars",
                           "gwm1_avatar_async_audio_to_video",
                           "gwm1_avatar_async_text_to_video",
@@ -29195,6 +29946,7 @@
                           "bria_fibo_edit_1_5",
                           "ideogram_4_0",
                           "ideogram_4_5",
+                          "ideogram_4_6",
                           "magnific_precision_upscaler_v2",
                           "magnific_video_upscaler_creative",
                           "ruby",
@@ -29677,12 +30429,33 @@
                         { "type": "string", "const": "INTERNAL.HDR_COMPOSE" },
                         { "type": "string", "const": "INTERNAL.RESOURCES" },
                         { "type": "string", "const": "INTERNAL" },
-                        { "type": "string", "const": "UNKNOWN" }
+                        { "type": "string", "const": "UNKNOWN" },
+                        {
+                          "type": "string",
+                          "const": "SAFETY.INPUT.PUBLIC_FIGURE_VOICE"
+                        },
+                        {
+                          "type": "string",
+                          "const": "INTERNAL.OUTPUT_MEDIA_INVALID"
+                        }
                       ]
                     },
                     "docUrl": {
                       "description": "A link to the public API documentation.",
                       "type": "string"
+                    },
+                    "reasonCode": {
+                      "description": "The model catalog reason code for the rejection when one applies, e.g. sunset when the requested model has reached its sunset date.",
+                      "type": "string",
+                      "enum": [
+                        "sunset",
+                        "admin_disabled",
+                        "runway_disabled",
+                        "not_purchased",
+                        "region_restricted",
+                        "upgrade",
+                        "capability_missing"
+                      ]
                     }
                   },
                   "required": ["error"],
@@ -29963,12 +30736,33 @@
                         { "type": "string", "const": "INTERNAL.HDR_COMPOSE" },
                         { "type": "string", "const": "INTERNAL.RESOURCES" },
                         { "type": "string", "const": "INTERNAL" },
-                        { "type": "string", "const": "UNKNOWN" }
+                        { "type": "string", "const": "UNKNOWN" },
+                        {
+                          "type": "string",
+                          "const": "SAFETY.INPUT.PUBLIC_FIGURE_VOICE"
+                        },
+                        {
+                          "type": "string",
+                          "const": "INTERNAL.OUTPUT_MEDIA_INVALID"
+                        }
                       ]
                     },
                     "docUrl": {
                       "description": "A link to the public API documentation.",
                       "type": "string"
+                    },
+                    "reasonCode": {
+                      "description": "The model catalog reason code for the rejection when one applies, e.g. sunset when the requested model has reached its sunset date.",
+                      "type": "string",
+                      "enum": [
+                        "sunset",
+                        "admin_disabled",
+                        "runway_disabled",
+                        "not_purchased",
+                        "region_restricted",
+                        "upgrade",
+                        "capability_missing"
+                      ]
                     }
                   },
                   "required": ["error"],
@@ -30314,12 +31108,33 @@
                         { "type": "string", "const": "INTERNAL.HDR_COMPOSE" },
                         { "type": "string", "const": "INTERNAL.RESOURCES" },
                         { "type": "string", "const": "INTERNAL" },
-                        { "type": "string", "const": "UNKNOWN" }
+                        { "type": "string", "const": "UNKNOWN" },
+                        {
+                          "type": "string",
+                          "const": "SAFETY.INPUT.PUBLIC_FIGURE_VOICE"
+                        },
+                        {
+                          "type": "string",
+                          "const": "INTERNAL.OUTPUT_MEDIA_INVALID"
+                        }
                       ]
                     },
                     "docUrl": {
                       "description": "A link to the public API documentation.",
                       "type": "string"
+                    },
+                    "reasonCode": {
+                      "description": "The model catalog reason code for the rejection when one applies, e.g. sunset when the requested model has reached its sunset date.",
+                      "type": "string",
+                      "enum": [
+                        "sunset",
+                        "admin_disabled",
+                        "runway_disabled",
+                        "not_purchased",
+                        "region_restricted",
+                        "upgrade",
+                        "capability_missing"
+                      ]
                     }
                   },
                   "required": ["error"],
@@ -30587,12 +31402,33 @@
                         { "type": "string", "const": "INTERNAL.HDR_COMPOSE" },
                         { "type": "string", "const": "INTERNAL.RESOURCES" },
                         { "type": "string", "const": "INTERNAL" },
-                        { "type": "string", "const": "UNKNOWN" }
+                        { "type": "string", "const": "UNKNOWN" },
+                        {
+                          "type": "string",
+                          "const": "SAFETY.INPUT.PUBLIC_FIGURE_VOICE"
+                        },
+                        {
+                          "type": "string",
+                          "const": "INTERNAL.OUTPUT_MEDIA_INVALID"
+                        }
                       ]
                     },
                     "docUrl": {
                       "description": "A link to the public API documentation.",
                       "type": "string"
+                    },
+                    "reasonCode": {
+                      "description": "The model catalog reason code for the rejection when one applies, e.g. sunset when the requested model has reached its sunset date.",
+                      "type": "string",
+                      "enum": [
+                        "sunset",
+                        "admin_disabled",
+                        "runway_disabled",
+                        "not_purchased",
+                        "region_restricted",
+                        "upgrade",
+                        "capability_missing"
+                      ]
                     }
                   },
                   "required": ["error"],
@@ -30960,12 +31796,33 @@
                         { "type": "string", "const": "INTERNAL.HDR_COMPOSE" },
                         { "type": "string", "const": "INTERNAL.RESOURCES" },
                         { "type": "string", "const": "INTERNAL" },
-                        { "type": "string", "const": "UNKNOWN" }
+                        { "type": "string", "const": "UNKNOWN" },
+                        {
+                          "type": "string",
+                          "const": "SAFETY.INPUT.PUBLIC_FIGURE_VOICE"
+                        },
+                        {
+                          "type": "string",
+                          "const": "INTERNAL.OUTPUT_MEDIA_INVALID"
+                        }
                       ]
                     },
                     "docUrl": {
                       "description": "A link to the public API documentation.",
                       "type": "string"
+                    },
+                    "reasonCode": {
+                      "description": "The model catalog reason code for the rejection when one applies, e.g. sunset when the requested model has reached its sunset date.",
+                      "type": "string",
+                      "enum": [
+                        "sunset",
+                        "admin_disabled",
+                        "runway_disabled",
+                        "not_purchased",
+                        "region_restricted",
+                        "upgrade",
+                        "capability_missing"
+                      ]
                     }
                   },
                   "required": ["error"],
@@ -31367,12 +32224,33 @@
                         { "type": "string", "const": "INTERNAL.HDR_COMPOSE" },
                         { "type": "string", "const": "INTERNAL.RESOURCES" },
                         { "type": "string", "const": "INTERNAL" },
-                        { "type": "string", "const": "UNKNOWN" }
+                        { "type": "string", "const": "UNKNOWN" },
+                        {
+                          "type": "string",
+                          "const": "SAFETY.INPUT.PUBLIC_FIGURE_VOICE"
+                        },
+                        {
+                          "type": "string",
+                          "const": "INTERNAL.OUTPUT_MEDIA_INVALID"
+                        }
                       ]
                     },
                     "docUrl": {
                       "description": "A link to the public API documentation.",
                       "type": "string"
+                    },
+                    "reasonCode": {
+                      "description": "The model catalog reason code for the rejection when one applies, e.g. sunset when the requested model has reached its sunset date.",
+                      "type": "string",
+                      "enum": [
+                        "sunset",
+                        "admin_disabled",
+                        "runway_disabled",
+                        "not_purchased",
+                        "region_restricted",
+                        "upgrade",
+                        "capability_missing"
+                      ]
                     }
                   },
                   "required": ["error"],
@@ -31700,12 +32578,33 @@
                         { "type": "string", "const": "INTERNAL.HDR_COMPOSE" },
                         { "type": "string", "const": "INTERNAL.RESOURCES" },
                         { "type": "string", "const": "INTERNAL" },
-                        { "type": "string", "const": "UNKNOWN" }
+                        { "type": "string", "const": "UNKNOWN" },
+                        {
+                          "type": "string",
+                          "const": "SAFETY.INPUT.PUBLIC_FIGURE_VOICE"
+                        },
+                        {
+                          "type": "string",
+                          "const": "INTERNAL.OUTPUT_MEDIA_INVALID"
+                        }
                       ]
                     },
                     "docUrl": {
                       "description": "A link to the public API documentation.",
                       "type": "string"
+                    },
+                    "reasonCode": {
+                      "description": "The model catalog reason code for the rejection when one applies, e.g. sunset when the requested model has reached its sunset date.",
+                      "type": "string",
+                      "enum": [
+                        "sunset",
+                        "admin_disabled",
+                        "runway_disabled",
+                        "not_purchased",
+                        "region_restricted",
+                        "upgrade",
+                        "capability_missing"
+                      ]
                     }
                   },
                   "required": ["error"],
@@ -34599,6 +35498,1461 @@
                   "type": "object",
                   "properties": { "error": { "type": "string" } },
                   "required": ["error"],
+                  "additionalProperties": false
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/text_to_mesh": {
+      "post": {
+        "tags": ["Start generating"],
+        "summary": "Generate a mesh from text",
+        "description": "Generate a GLB mesh from a text description.",
+        "x-codeSamples": [],
+        "parameters": [
+          { "$ref": "#/components/parameters/X-Runway-Tags" },
+          { "$ref": "#/components/parameters/X-Runway-Version" }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$schema": "https://json-schema.org/draft/2020-12/schema",
+                "oneOf": [
+                  {
+                    "type": "object",
+                    "properties": {
+                      "faceLimit": {
+                        "description": "The maximum number of faces in the generated mesh.",
+                        "type": "integer",
+                        "minimum": 1000,
+                        "maximum": 2000000
+                      },
+                      "texture": {
+                        "description": "Generate textures for the mesh. PBR also enables textures.",
+                        "default": true,
+                        "type": "boolean"
+                      },
+                      "pbr": {
+                        "description": "Generate physically based materials for the mesh.",
+                        "default": true,
+                        "type": "boolean"
+                      },
+                      "textureQuality": {
+                        "default": "standard",
+                        "type": "string",
+                        "enum": ["standard", "detailed"]
+                      },
+                      "geometryQuality": {
+                        "default": "standard",
+                        "type": "string",
+                        "enum": ["standard", "detailed"]
+                      },
+                      "modelSeed": {
+                        "type": "integer",
+                        "minimum": -2147483648,
+                        "maximum": 2147483647
+                      },
+                      "textureSeed": {
+                        "type": "integer",
+                        "minimum": -2147483648,
+                        "maximum": 2147483647
+                      },
+                      "autoSize": {
+                        "description": "Estimate the physical size of the object.",
+                        "default": false,
+                        "type": "boolean"
+                      },
+                      "promptText": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 1024
+                      },
+                      "imageSeed": {
+                        "type": "integer",
+                        "minimum": -2147483648,
+                        "maximum": 2147483647
+                      },
+                      "model": { "type": "string", "const": "tripo3d_h3_1" }
+                    },
+                    "required": ["promptText", "model"],
+                    "additionalProperties": false
+                  },
+                  {
+                    "type": "object",
+                    "properties": {
+                      "generateType": {
+                        "description": "Generate a textured model or geometry without textures.",
+                        "default": "Normal",
+                        "type": "string",
+                        "enum": ["Normal", "Geometry"]
+                      },
+                      "enablePbr": {
+                        "description": "Generate physically based materials for a textured model.",
+                        "default": false,
+                        "type": "boolean"
+                      },
+                      "faceCount": {
+                        "description": "The target number of faces in the generated mesh.",
+                        "default": 500000,
+                        "type": "integer",
+                        "minimum": 40000,
+                        "maximum": 1500000
+                      },
+                      "promptText": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 1024
+                      },
+                      "model": {
+                        "type": "string",
+                        "const": "hunyuan_3d_3_1_pro"
+                      }
+                    },
+                    "required": ["promptText", "model"],
+                    "additionalProperties": false
+                  }
+                ],
+                "discriminator": { "propertyName": "model" }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "The task that was created.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "description": "The ID of the task that was created. Use this to retrieve the task later.",
+                      "type": "string",
+                      "format": "uuid",
+                      "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-4[0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12})$"
+                    },
+                    "estimatedCost": {
+                      "description": "The maximum credits this task may charge. The final amount may be lower after the task completes.",
+                      "type": "object",
+                      "properties": {
+                        "credits": {
+                          "description": "Estimated cost of the generation in credits.",
+                          "type": "number"
+                        }
+                      },
+                      "required": ["credits"],
+                      "additionalProperties": false
+                    }
+                  },
+                  "required": ["id", "estimatedCost"],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The request was rejected. Inspect `error` or `issues` (when present) and retry with a corrected request.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "description": "A message describing why the request was rejected.",
+                      "type": "string"
+                    },
+                    "issues": {
+                      "description": "Field-level validation issues when the request failed Zod body/query validation. Omitted for other 400s.",
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "code": {
+                            "description": "A machine-readable issue code from request validation.",
+                            "type": "string"
+                          },
+                          "path": {
+                            "description": "The path to the invalid field in the request body or query.",
+                            "type": "array",
+                            "items": {
+                              "anyOf": [
+                                { "type": "string" },
+                                { "type": "number" }
+                              ]
+                            }
+                          },
+                          "message": {
+                            "description": "A human-readable description of the issue.",
+                            "type": "string"
+                          }
+                        },
+                        "required": ["code", "path", "message"],
+                        "additionalProperties": {}
+                      }
+                    },
+                    "reason": {
+                      "description": "A machine-readable rejection reason when one applies — e.g. DEPRECATED_MODEL when the requested model has reached its sunset date.",
+                      "anyOf": [
+                        {
+                          "type": "string",
+                          "pattern": "^SAFETY\\.(INPUT|OUTPUT)\\.(TEXT|IMAGE|VIDEO|AUDIO|AVATAR)$"
+                        },
+                        {
+                          "type": "string",
+                          "const": "SAFETY.INPUT.PUBLIC_FIGURE"
+                        },
+                        {
+                          "type": "string",
+                          "const": "SAFETY.INPUT.PUBLIC_FIGURE_VOICE"
+                        },
+                        {
+                          "type": "string",
+                          "const": "SAFETY.INPUT.MULTIMODAL"
+                        },
+                        {
+                          "type": "string",
+                          "const": "SAFETY.OUTPUT.MULTIMODAL"
+                        },
+                        {
+                          "type": "string",
+                          "const": "SAFETY.INPUT.THIRD_PARTY"
+                        },
+                        {
+                          "type": "string",
+                          "const": "SAFETY.OUTPUT.THIRD_PARTY"
+                        },
+                        {
+                          "type": "string",
+                          "const": "INPUT_PREPROCESSING.SAFETY.THIRD_PARTY"
+                        },
+                        {
+                          "type": "string",
+                          "const": "DEPRECATED_MODEL.THIRD_PARTY"
+                        },
+                        { "type": "string", "const": "DEPRECATED_MODEL" },
+                        {
+                          "type": "string",
+                          "pattern": "^INTERNAL\\.BAD_OUTPUT\\.(CODE01|CODE02|CODE03|CODE04|CODE05)$"
+                        },
+                        {
+                          "type": "string",
+                          "pattern": "^INPUT_PREPROCESSING\\.SAFETY\\.(TEXT|IMAGE|VIDEO)$"
+                        },
+                        {
+                          "type": "string",
+                          "const": "INPUT_PREPROCESSING.INTERNAL"
+                        },
+                        {
+                          "type": "string",
+                          "const": "INPUT_PREPROCESSING.VALIDATION"
+                        },
+                        {
+                          "type": "string",
+                          "const": "INPUT_VALIDATION.VIDEO.TOO_MANY_SHOTS"
+                        },
+                        {
+                          "type": "string",
+                          "const": "INPUT_VALIDATION.VIDEO.UNSUPPORTED_FPS"
+                        },
+                        {
+                          "type": "string",
+                          "const": "INPUT_VALIDATION.VIDEO.HDR_SOURCE"
+                        },
+                        {
+                          "type": "string",
+                          "const": "INPUT_VALIDATION.VIDEO.UNSUPPORTED_CODEC"
+                        },
+                        { "type": "string", "const": "ASSET.MISSING" },
+                        { "type": "string", "const": "ASSET.INVALID" },
+                        {
+                          "type": "string",
+                          "const": "SANDBOX.WORKSPACE_LIMIT"
+                        },
+                        { "type": "string", "const": "SANDBOX.CONTAINER_LOST" },
+                        { "type": "string", "const": "SANDBOX.NOT_RESUMABLE" },
+                        { "type": "string", "const": "FORBIDDEN" },
+                        { "type": "string", "const": "QUOTA" },
+                        {
+                          "type": "string",
+                          "pattern": "^THIRD_PARTY\\.(INPUT_VALIDATION|OUTPUT_VALIDATION|RATE_LIMITED|TIMEOUT|UNAVAILABLE)$"
+                        },
+                        { "type": "string", "const": "INTERNAL.TIMEOUT" },
+                        { "type": "string", "const": "INTERNAL.HDR_COMPOSE" },
+                        {
+                          "type": "string",
+                          "const": "INTERNAL.OUTPUT_MEDIA_INVALID"
+                        },
+                        { "type": "string", "const": "INTERNAL.RESOURCES" },
+                        { "type": "string", "const": "INTERNAL" },
+                        { "type": "string", "const": "UNKNOWN" }
+                      ]
+                    },
+                    "reasonCode": {
+                      "description": "The model catalog reason code for the rejection when one applies, e.g. sunset when the requested model has reached its sunset date.",
+                      "type": "string",
+                      "enum": [
+                        "sunset",
+                        "admin_disabled",
+                        "runway_disabled",
+                        "not_purchased",
+                        "region_restricted",
+                        "upgrade",
+                        "capability_missing"
+                      ]
+                    },
+                    "docUrl": {
+                      "description": "A link to the public API documentation.",
+                      "type": "string"
+                    }
+                  },
+                  "required": ["error"],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "You have exceeded the rate limit for this endpoint.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": { "error": { "type": "string" } },
+                  "required": ["error"],
+                  "additionalProperties": false
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/image_to_mesh": {
+      "post": {
+        "tags": ["Start generating"],
+        "summary": "Generate a mesh from images",
+        "description": "Generate a GLB mesh from one image or ordered views of the same object.",
+        "x-codeSamples": [],
+        "parameters": [
+          { "$ref": "#/components/parameters/X-Runway-Tags" },
+          { "$ref": "#/components/parameters/X-Runway-Version" }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$schema": "https://json-schema.org/draft/2020-12/schema",
+                "oneOf": [
+                  {
+                    "type": "object",
+                    "properties": {
+                      "faceLimit": {
+                        "description": "The maximum number of faces in the generated mesh.",
+                        "type": "integer",
+                        "minimum": 1000,
+                        "maximum": 2000000
+                      },
+                      "texture": {
+                        "description": "Generate textures for the mesh. PBR also enables textures.",
+                        "default": true,
+                        "type": "boolean"
+                      },
+                      "pbr": {
+                        "description": "Generate physically based materials for the mesh.",
+                        "default": true,
+                        "type": "boolean"
+                      },
+                      "textureQuality": {
+                        "default": "standard",
+                        "type": "string",
+                        "enum": ["standard", "detailed"]
+                      },
+                      "geometryQuality": {
+                        "default": "standard",
+                        "type": "string",
+                        "enum": ["standard", "detailed"]
+                      },
+                      "modelSeed": {
+                        "type": "integer",
+                        "minimum": -2147483648,
+                        "maximum": 2147483647
+                      },
+                      "textureSeed": {
+                        "type": "integer",
+                        "minimum": -2147483648,
+                        "maximum": 2147483647
+                      },
+                      "autoSize": {
+                        "description": "Estimate the physical size of the object.",
+                        "default": false,
+                        "type": "boolean"
+                      },
+                      "referenceImages": {
+                        "minItems": 1,
+                        "maxItems": 4,
+                        "type": "array",
+                        "items": {
+                          "type": "object",
+                          "properties": {
+                            "uri": {
+                              "description": "A HTTPS URL, Runway or data URI containing an encoded image. See [our docs](/assets/inputs#images) on image inputs for more information.",
+                              "example": "https://example.com/image.jpg",
+                              "anyOf": [
+                                {
+                                  "description": "A HTTPS URL, Runway upload URI, or base64 data URI (e.g. `data:image/png;base64,...`, up to 5MB) containing an encoded image. See [our docs](/assets/inputs#images) on image inputs for more information.",
+                                  "example": "https://example.com/image.jpg",
+                                  "type": "string",
+                                  "minLength": 13,
+                                  "maxLength": 2048,
+                                  "pattern": "^https:\\/\\/.*"
+                                },
+                                {
+                                  "description": "A Runway upload URI. See https://docs.dev.runwayml.com/assets/uploads for more information.",
+                                  "example": "runway://<token>",
+                                  "type": "string",
+                                  "minLength": 13,
+                                  "maxLength": 5000,
+                                  "pattern": "^runway:\\/\\/.*"
+                                },
+                                {
+                                  "description": "A data URI containing encoded media, up to 5MB.",
+                                  "example": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==",
+                                  "type": "string",
+                                  "minLength": 13,
+                                  "maxLength": 5242880,
+                                  "pattern": "^data:image\\/.*"
+                                }
+                              ]
+                            },
+                            "type": {
+                              "type": "string",
+                              "enum": ["front", "left", "back", "right"]
+                            }
+                          },
+                          "required": ["uri"],
+                          "additionalProperties": false
+                        }
+                      },
+                      "textureAlignment": {
+                        "type": "string",
+                        "enum": ["original_image", "geometry"]
+                      },
+                      "orientation": {
+                        "type": "string",
+                        "enum": ["default", "align_image"]
+                      },
+                      "model": { "type": "string", "const": "tripo3d_h3_1" }
+                    },
+                    "required": ["referenceImages", "model"],
+                    "additionalProperties": false
+                  },
+                  {
+                    "type": "object",
+                    "properties": {
+                      "generateType": {
+                        "description": "Generate a textured model or geometry without textures.",
+                        "default": "Normal",
+                        "type": "string",
+                        "enum": ["Normal", "Geometry"]
+                      },
+                      "enablePbr": {
+                        "description": "Generate physically based materials for a textured model.",
+                        "default": false,
+                        "type": "boolean"
+                      },
+                      "faceCount": {
+                        "description": "The target number of faces in the generated mesh.",
+                        "default": 500000,
+                        "type": "integer",
+                        "minimum": 40000,
+                        "maximum": 1500000
+                      },
+                      "referenceImages": {
+                        "minItems": 1,
+                        "maxItems": 8,
+                        "type": "array",
+                        "items": {
+                          "type": "object",
+                          "properties": {
+                            "uri": {
+                              "description": "A HTTPS URL, Runway or data URI containing an encoded image. See [our docs](/assets/inputs#images) on image inputs for more information.",
+                              "example": "https://example.com/image.jpg",
+                              "anyOf": [
+                                {
+                                  "description": "A HTTPS URL, Runway upload URI, or base64 data URI (e.g. `data:image/png;base64,...`, up to 5MB) containing an encoded image. See [our docs](/assets/inputs#images) on image inputs for more information.",
+                                  "example": "https://example.com/image.jpg",
+                                  "type": "string",
+                                  "minLength": 13,
+                                  "maxLength": 2048,
+                                  "pattern": "^https:\\/\\/.*"
+                                },
+                                {
+                                  "description": "A Runway upload URI. See https://docs.dev.runwayml.com/assets/uploads for more information.",
+                                  "example": "runway://<token>",
+                                  "type": "string",
+                                  "minLength": 13,
+                                  "maxLength": 5000,
+                                  "pattern": "^runway:\\/\\/.*"
+                                },
+                                {
+                                  "description": "A data URI containing encoded media, up to 5MB.",
+                                  "example": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==",
+                                  "type": "string",
+                                  "minLength": 13,
+                                  "maxLength": 5242880,
+                                  "pattern": "^data:image\\/.*"
+                                }
+                              ]
+                            },
+                            "type": {
+                              "default": "front",
+                              "type": "string",
+                              "enum": [
+                                "front",
+                                "back",
+                                "left",
+                                "right",
+                                "top",
+                                "bottom",
+                                "left_front",
+                                "right_front"
+                              ]
+                            }
+                          },
+                          "required": ["uri"],
+                          "additionalProperties": false
+                        }
+                      },
+                      "model": {
+                        "type": "string",
+                        "const": "hunyuan_3d_3_1_pro"
+                      }
+                    },
+                    "required": ["referenceImages", "model"],
+                    "additionalProperties": false
+                  },
+                  {
+                    "title": "trellis_2",
+                    "type": "object",
+                    "properties": {
+                      "imageUri": {
+                        "description": "The source image to convert to a textured 3D mesh.",
+                        "example": "https://example.com/image.jpg",
+                        "anyOf": [
+                          {
+                            "description": "A HTTPS URL, Runway upload URI, or base64 data URI (e.g. `data:image/png;base64,...`, up to 5MB) containing an encoded image. See [our docs](/assets/inputs#images) on image inputs for more information.",
+                            "example": "https://example.com/image.jpg",
+                            "type": "string",
+                            "minLength": 13,
+                            "maxLength": 2048,
+                            "pattern": "^https:\\/\\/.*"
+                          },
+                          {
+                            "description": "A Runway upload URI. See https://docs.dev.runwayml.com/assets/uploads for more information.",
+                            "example": "runway://<token>",
+                            "type": "string",
+                            "minLength": 13,
+                            "maxLength": 5000,
+                            "pattern": "^runway:\\/\\/.*"
+                          },
+                          {
+                            "description": "A data URI containing encoded media, up to 5MB.",
+                            "example": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==",
+                            "type": "string",
+                            "minLength": 13,
+                            "maxLength": 5242880,
+                            "pattern": "^data:image\\/.*"
+                          }
+                        ]
+                      },
+                      "seed": {
+                        "type": "integer",
+                        "minimum": -9007199254740991,
+                        "maximum": 9007199254740991
+                      },
+                      "resolution": {
+                        "default": 1024,
+                        "type": "number",
+                        "enum": [512, 1024, 1536]
+                      },
+                      "textureSize": {
+                        "default": 2048,
+                        "type": "number",
+                        "enum": [1024, 2048, 4096]
+                      },
+                      "decimationTarget": {
+                        "default": 500000,
+                        "type": "integer",
+                        "minimum": 5000,
+                        "maximum": 2000000
+                      },
+                      "remesh": { "default": true, "type": "boolean" },
+                      "model": { "type": "string", "const": "trellis_2" }
+                    },
+                    "required": ["imageUri", "model"],
+                    "additionalProperties": false
+                  }
+                ],
+                "discriminator": { "propertyName": "model" }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "The task that was created.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "description": "The ID of the task that was created. Use this to retrieve the task later.",
+                      "type": "string",
+                      "format": "uuid",
+                      "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-4[0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12})$"
+                    },
+                    "estimatedCost": {
+                      "description": "The maximum credits this task may charge. The final amount may be lower after the task completes.",
+                      "type": "object",
+                      "properties": {
+                        "credits": {
+                          "description": "Estimated cost of the generation in credits.",
+                          "type": "number"
+                        }
+                      },
+                      "required": ["credits"],
+                      "additionalProperties": false
+                    }
+                  },
+                  "required": ["id", "estimatedCost"],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The request was rejected. Inspect `error` or `issues` (when present) and retry with a corrected request.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "description": "A message describing why the request was rejected.",
+                      "type": "string"
+                    },
+                    "issues": {
+                      "description": "Field-level validation issues when the request failed Zod body/query validation. Omitted for other 400s.",
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "code": {
+                            "description": "A machine-readable issue code from request validation.",
+                            "type": "string"
+                          },
+                          "path": {
+                            "description": "The path to the invalid field in the request body or query.",
+                            "type": "array",
+                            "items": {
+                              "anyOf": [
+                                { "type": "string" },
+                                { "type": "number" }
+                              ]
+                            }
+                          },
+                          "message": {
+                            "description": "A human-readable description of the issue.",
+                            "type": "string"
+                          }
+                        },
+                        "required": ["code", "path", "message"],
+                        "additionalProperties": {}
+                      }
+                    },
+                    "reason": {
+                      "description": "A machine-readable rejection reason when one applies — e.g. DEPRECATED_MODEL when the requested model has reached its sunset date.",
+                      "anyOf": [
+                        {
+                          "type": "string",
+                          "pattern": "^SAFETY\\.(INPUT|OUTPUT)\\.(TEXT|IMAGE|VIDEO|AUDIO|AVATAR)$"
+                        },
+                        {
+                          "type": "string",
+                          "const": "SAFETY.INPUT.PUBLIC_FIGURE"
+                        },
+                        {
+                          "type": "string",
+                          "const": "SAFETY.INPUT.PUBLIC_FIGURE_VOICE"
+                        },
+                        {
+                          "type": "string",
+                          "const": "SAFETY.INPUT.MULTIMODAL"
+                        },
+                        {
+                          "type": "string",
+                          "const": "SAFETY.OUTPUT.MULTIMODAL"
+                        },
+                        {
+                          "type": "string",
+                          "const": "SAFETY.INPUT.THIRD_PARTY"
+                        },
+                        {
+                          "type": "string",
+                          "const": "SAFETY.OUTPUT.THIRD_PARTY"
+                        },
+                        {
+                          "type": "string",
+                          "const": "INPUT_PREPROCESSING.SAFETY.THIRD_PARTY"
+                        },
+                        {
+                          "type": "string",
+                          "const": "DEPRECATED_MODEL.THIRD_PARTY"
+                        },
+                        { "type": "string", "const": "DEPRECATED_MODEL" },
+                        {
+                          "type": "string",
+                          "pattern": "^INTERNAL\\.BAD_OUTPUT\\.(CODE01|CODE02|CODE03|CODE04|CODE05)$"
+                        },
+                        {
+                          "type": "string",
+                          "pattern": "^INPUT_PREPROCESSING\\.SAFETY\\.(TEXT|IMAGE|VIDEO)$"
+                        },
+                        {
+                          "type": "string",
+                          "const": "INPUT_PREPROCESSING.INTERNAL"
+                        },
+                        {
+                          "type": "string",
+                          "const": "INPUT_PREPROCESSING.VALIDATION"
+                        },
+                        {
+                          "type": "string",
+                          "const": "INPUT_VALIDATION.VIDEO.TOO_MANY_SHOTS"
+                        },
+                        {
+                          "type": "string",
+                          "const": "INPUT_VALIDATION.VIDEO.UNSUPPORTED_FPS"
+                        },
+                        {
+                          "type": "string",
+                          "const": "INPUT_VALIDATION.VIDEO.HDR_SOURCE"
+                        },
+                        {
+                          "type": "string",
+                          "const": "INPUT_VALIDATION.VIDEO.UNSUPPORTED_CODEC"
+                        },
+                        { "type": "string", "const": "ASSET.MISSING" },
+                        { "type": "string", "const": "ASSET.INVALID" },
+                        {
+                          "type": "string",
+                          "const": "SANDBOX.WORKSPACE_LIMIT"
+                        },
+                        { "type": "string", "const": "SANDBOX.CONTAINER_LOST" },
+                        { "type": "string", "const": "SANDBOX.NOT_RESUMABLE" },
+                        { "type": "string", "const": "FORBIDDEN" },
+                        { "type": "string", "const": "QUOTA" },
+                        {
+                          "type": "string",
+                          "pattern": "^THIRD_PARTY\\.(INPUT_VALIDATION|OUTPUT_VALIDATION|RATE_LIMITED|TIMEOUT|UNAVAILABLE)$"
+                        },
+                        { "type": "string", "const": "INTERNAL.TIMEOUT" },
+                        { "type": "string", "const": "INTERNAL.HDR_COMPOSE" },
+                        {
+                          "type": "string",
+                          "const": "INTERNAL.OUTPUT_MEDIA_INVALID"
+                        },
+                        { "type": "string", "const": "INTERNAL.RESOURCES" },
+                        { "type": "string", "const": "INTERNAL" },
+                        { "type": "string", "const": "UNKNOWN" }
+                      ]
+                    },
+                    "reasonCode": {
+                      "description": "The model catalog reason code for the rejection when one applies, e.g. sunset when the requested model has reached its sunset date.",
+                      "type": "string",
+                      "enum": [
+                        "sunset",
+                        "admin_disabled",
+                        "runway_disabled",
+                        "not_purchased",
+                        "region_restricted",
+                        "upgrade",
+                        "capability_missing"
+                      ]
+                    },
+                    "docUrl": {
+                      "description": "A link to the public API documentation.",
+                      "type": "string"
+                    }
+                  },
+                  "required": ["error"],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "You have exceeded the rate limit for this endpoint.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": { "error": { "type": "string" } },
+                  "required": ["error"],
+                  "additionalProperties": false
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/generate/mesh": {
+      "post": {
+        "tags": ["Model Router"],
+        "summary": "Routed 3D mesh generation",
+        "description": "Generate a GLB mesh using a saved Model Router config.",
+        "parameters": [
+          { "$ref": "#/components/parameters/X-Runway-Tags" },
+          { "$ref": "#/components/parameters/X-Runway-Version" }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$schema": "https://json-schema.org/draft/2020-12/schema",
+                "title": "RoutedMeshRequest",
+                "type": "object",
+                "properties": {
+                  "configId": {
+                    "description": "The slug of a saved Model Router config to route this request with.",
+                    "type": "string",
+                    "pattern": "^[a-z][a-z0-9_-]{0,63}$"
+                  },
+                  "dryRun": {
+                    "description": "When true, run the full routing pipeline and return the decision and estimated cost without generating. No task is created, nothing is billed, and no asset is produced.",
+                    "type": "boolean"
+                  },
+                  "input": {
+                    "title": "UniversalMeshInput",
+                    "description": "Generate a GLB mesh from either text or views of the same object, not both.",
+                    "anyOf": [
+                      {
+                        "type": "object",
+                        "properties": {
+                          "promptText": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 1024
+                          },
+                          "referenceImages": { "not": {} },
+                          "faceLimit": {
+                            "description": "Maximum face count: 1,500,000 with standard geometry or 2,000,000 with detailed geometry.",
+                            "type": "integer",
+                            "minimum": 1000,
+                            "maximum": 2000000
+                          },
+                          "texture": { "type": "boolean" },
+                          "pbr": { "type": "boolean" },
+                          "geometryQuality": {
+                            "type": "string",
+                            "enum": ["standard", "detailed"]
+                          },
+                          "textureQuality": {
+                            "type": "string",
+                            "enum": ["standard", "detailed"]
+                          },
+                          "autoSize": { "type": "boolean" },
+                          "modelSeed": {
+                            "type": "integer",
+                            "minimum": -2147483648,
+                            "maximum": 2147483647
+                          },
+                          "textureSeed": {
+                            "type": "integer",
+                            "minimum": -2147483648,
+                            "maximum": 2147483647
+                          },
+                          "imageSeed": {
+                            "type": "integer",
+                            "minimum": -2147483648,
+                            "maximum": 2147483647
+                          },
+                          "textureAlignment": {
+                            "type": "string",
+                            "enum": ["original_image", "geometry"]
+                          },
+                          "orientation": {
+                            "type": "string",
+                            "enum": ["default", "align_image"]
+                          }
+                        },
+                        "required": ["promptText"],
+                        "additionalProperties": false
+                      },
+                      {
+                        "type": "object",
+                        "properties": {
+                          "promptText": { "not": {} },
+                          "referenceImages": {
+                            "minItems": 1,
+                            "maxItems": 4,
+                            "type": "array",
+                            "items": {
+                              "type": "object",
+                              "properties": {
+                                "uri": {
+                                  "description": "A HTTPS URL, Runway or data URI containing an encoded image. See [our docs](/assets/inputs#images) on image inputs for more information.",
+                                  "example": "https://example.com/image.jpg",
+                                  "anyOf": [
+                                    {
+                                      "description": "A HTTPS URL, Runway upload URI, or base64 data URI (e.g. `data:image/png;base64,...`, up to 5MB) containing an encoded image. See [our docs](/assets/inputs#images) on image inputs for more information.",
+                                      "example": "https://example.com/image.jpg",
+                                      "type": "string",
+                                      "minLength": 13,
+                                      "maxLength": 2048,
+                                      "pattern": "^https:\\/\\/.*"
+                                    },
+                                    {
+                                      "description": "A Runway upload URI. See https://docs.dev.runwayml.com/assets/uploads for more information.",
+                                      "example": "runway://<token>",
+                                      "type": "string",
+                                      "minLength": 13,
+                                      "maxLength": 5000,
+                                      "pattern": "^runway:\\/\\/.*"
+                                    },
+                                    {
+                                      "description": "A data URI containing encoded media, up to 5MB.",
+                                      "example": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==",
+                                      "type": "string",
+                                      "minLength": 13,
+                                      "maxLength": 5242880,
+                                      "pattern": "^data:image\\/.*"
+                                    }
+                                  ]
+                                },
+                                "type": {
+                                  "type": "string",
+                                  "enum": ["front", "left", "back", "right"]
+                                }
+                              },
+                              "required": ["uri"],
+                              "additionalProperties": false
+                            }
+                          },
+                          "faceLimit": {
+                            "description": "Maximum face count: 1,500,000 with standard geometry or 2,000,000 with detailed geometry.",
+                            "type": "integer",
+                            "minimum": 1000,
+                            "maximum": 2000000
+                          },
+                          "texture": { "type": "boolean" },
+                          "pbr": { "type": "boolean" },
+                          "geometryQuality": {
+                            "type": "string",
+                            "enum": ["standard", "detailed"]
+                          },
+                          "textureQuality": {
+                            "type": "string",
+                            "enum": ["standard", "detailed"]
+                          },
+                          "autoSize": { "type": "boolean" },
+                          "modelSeed": {
+                            "type": "integer",
+                            "minimum": -2147483648,
+                            "maximum": 2147483647
+                          },
+                          "textureSeed": {
+                            "type": "integer",
+                            "minimum": -2147483648,
+                            "maximum": 2147483647
+                          },
+                          "imageSeed": {
+                            "type": "integer",
+                            "minimum": -2147483648,
+                            "maximum": 2147483647
+                          },
+                          "textureAlignment": {
+                            "type": "string",
+                            "enum": ["original_image", "geometry"]
+                          },
+                          "orientation": {
+                            "type": "string",
+                            "enum": ["default", "align_image"]
+                          }
+                        },
+                        "required": ["referenceImages"],
+                        "additionalProperties": false
+                      }
+                    ]
+                  }
+                },
+                "required": ["configId", "input"],
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "The routing decision. Includes a task `id` for real requests; dry runs return the decision only.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "oneOf": [
+                    {
+                      "title": "RoutedMeshTaskCreated",
+                      "type": "object",
+                      "properties": {
+                        "dryRun": { "type": "boolean", "const": false },
+                        "id": {
+                          "description": "The ID of the created task. Poll GET /v1/tasks/:id for the result.",
+                          "type": "string",
+                          "format": "uuid",
+                          "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-4[0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12})$"
+                        },
+                        "routing": {
+                          "description": "Metadata describing which model the router selected and why.",
+                          "type": "object",
+                          "properties": {
+                            "model": {
+                              "description": "The public name of the model the router selected.",
+                              "type": "string"
+                            },
+                            "provider": {
+                              "description": "The provider of the selected model.",
+                              "type": "string"
+                            },
+                            "configId": {
+                              "description": "The slug of the router config that was applied to this request.",
+                              "type": "string"
+                            },
+                            "resolvedSettings": {
+                              "description": "The resolved config settings the router used for this request.",
+                              "type": "object",
+                              "properties": {
+                                "optimizeFor": {
+                                  "description": "The single optimization preference the config selected, used as the soft weighting when scoring eligible models.",
+                                  "type": "string",
+                                  "enum": ["cost", "latency", "quality"]
+                                },
+                                "priceCeiling": {
+                                  "description": "The applied maximum credits per generation for this request's modality, or null if the config sets no ceiling.",
+                                  "anyOf": [
+                                    { "type": "number" },
+                                    { "type": "null" }
+                                  ]
+                                }
+                              },
+                              "required": ["optimizeFor", "priceCeiling"],
+                              "additionalProperties": false
+                            },
+                            "resolvedInput": {
+                              "type": "object",
+                              "properties": {
+                                "outputFormat": {
+                                  "type": "string",
+                                  "const": "glb"
+                                }
+                              },
+                              "required": ["outputFormat"],
+                              "additionalProperties": false
+                            },
+                            "estimatedCost": {
+                              "description": "Estimated cost, computed against current pricing.",
+                              "type": "object",
+                              "properties": {
+                                "credits": {
+                                  "description": "Estimated cost of the generation in credits.",
+                                  "type": "number"
+                                }
+                              },
+                              "required": ["credits"],
+                              "additionalProperties": false
+                            },
+                            "capacityFallback": {
+                              "description": "Present only when the config enables fallback.onCapacity and capacity affected this request.",
+                              "type": "object",
+                              "properties": {
+                                "skipped": {
+                                  "description": "Eligible models that were considered for this request but not selected because this account is at its concurrency limit for them.",
+                                  "type": "array",
+                                  "items": { "type": "string" }
+                                },
+                                "allExhausted": {
+                                  "description": "True when every eligible model was at its concurrency limit, so the best-ranked model was used and the task will queue.",
+                                  "type": "boolean"
+                                }
+                              },
+                              "required": ["skipped", "allExhausted"],
+                              "additionalProperties": false
+                            }
+                          },
+                          "required": [
+                            "model",
+                            "provider",
+                            "configId",
+                            "resolvedSettings",
+                            "resolvedInput",
+                            "estimatedCost"
+                          ],
+                          "additionalProperties": false
+                        }
+                      },
+                      "required": ["dryRun", "id", "routing"],
+                      "additionalProperties": false
+                    },
+                    {
+                      "title": "RoutedMeshDryRun",
+                      "type": "object",
+                      "properties": {
+                        "dryRun": { "type": "boolean", "const": true },
+                        "routing": {
+                          "description": "Metadata describing which model the router selected and why.",
+                          "type": "object",
+                          "properties": {
+                            "model": {
+                              "description": "The public name of the model the router selected.",
+                              "type": "string"
+                            },
+                            "provider": {
+                              "description": "The provider of the selected model.",
+                              "type": "string"
+                            },
+                            "configId": {
+                              "description": "The slug of the router config that was applied to this request.",
+                              "type": "string"
+                            },
+                            "resolvedSettings": {
+                              "description": "The resolved config settings the router used for this request.",
+                              "type": "object",
+                              "properties": {
+                                "optimizeFor": {
+                                  "description": "The single optimization preference the config selected, used as the soft weighting when scoring eligible models.",
+                                  "type": "string",
+                                  "enum": ["cost", "latency", "quality"]
+                                },
+                                "priceCeiling": {
+                                  "description": "The applied maximum credits per generation for this request's modality, or null if the config sets no ceiling.",
+                                  "anyOf": [
+                                    { "type": "number" },
+                                    { "type": "null" }
+                                  ]
+                                }
+                              },
+                              "required": ["optimizeFor", "priceCeiling"],
+                              "additionalProperties": false
+                            },
+                            "resolvedInput": {
+                              "type": "object",
+                              "properties": {
+                                "outputFormat": {
+                                  "type": "string",
+                                  "const": "glb"
+                                }
+                              },
+                              "required": ["outputFormat"],
+                              "additionalProperties": false
+                            },
+                            "estimatedCost": {
+                              "description": "Estimated cost, computed against current pricing.",
+                              "type": "object",
+                              "properties": {
+                                "credits": {
+                                  "description": "Estimated cost of the generation in credits.",
+                                  "type": "number"
+                                }
+                              },
+                              "required": ["credits"],
+                              "additionalProperties": false
+                            },
+                            "capacityFallback": {
+                              "description": "Present only when the config enables fallback.onCapacity and capacity affected this request.",
+                              "type": "object",
+                              "properties": {
+                                "skipped": {
+                                  "description": "Eligible models that were considered for this request but not selected because this account is at its concurrency limit for them.",
+                                  "type": "array",
+                                  "items": { "type": "string" }
+                                },
+                                "allExhausted": {
+                                  "description": "True when every eligible model was at its concurrency limit, so the best-ranked model was used and the task will queue.",
+                                  "type": "boolean"
+                                }
+                              },
+                              "required": ["skipped", "allExhausted"],
+                              "additionalProperties": false
+                            }
+                          },
+                          "required": [
+                            "model",
+                            "provider",
+                            "configId",
+                            "resolvedSettings",
+                            "resolvedInput",
+                            "estimatedCost"
+                          ],
+                          "additionalProperties": false
+                        }
+                      },
+                      "required": ["dryRun", "routing"],
+                      "additionalProperties": false
+                    }
+                  ],
+                  "discriminator": { "propertyName": "dryRun" }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "anyOf": [
+                    {
+                      "description": "No model satisfies the config and request together. Returned identically for real and dry-run requests.",
+                      "type": "object",
+                      "properties": {
+                        "error": { "type": "string" },
+                        "code": {
+                          "type": "string",
+                          "const": "no_eligible_model"
+                        },
+                        "pipeline": {
+                          "description": "The hard-filter pipeline in execution order with surviving model ids at each stage.",
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "type": { "type": "string", "const": "filter" },
+                              "filter": {
+                                "description": "Hard-filter stage that ran: capability (modality/feature fit), prompt_length (prompt within model limits), input_support (requested inputs/assets), allow_deny (router model allowlist/denylist), or price (credit ceiling).",
+                                "type": "string",
+                                "enum": [
+                                  "capability",
+                                  "prompt_length",
+                                  "input_support",
+                                  "allow_deny",
+                                  "price"
+                                ]
+                              },
+                              "models": {
+                                "description": "Model IDs of the models that remained eligible after this filter stage.",
+                                "type": "array",
+                                "items": { "type": "string" }
+                              }
+                            },
+                            "required": ["type", "filter", "models"],
+                            "additionalProperties": false
+                          }
+                        },
+                        "emptiedBy": {
+                          "description": "The filter(s) that reduced the eligible pool to zero.",
+                          "type": "array",
+                          "items": {
+                            "type": "string",
+                            "enum": [
+                              "capability",
+                              "prompt_length",
+                              "input_support",
+                              "allow_deny",
+                              "price"
+                            ]
+                          }
+                        }
+                      },
+                      "required": ["error", "code", "pipeline", "emptiedBy"],
+                      "additionalProperties": false
+                    },
+                    {
+                      "description": "The request was invalid - e.g. an input failed validation for the routed model.",
+                      "type": "object",
+                      "properties": {
+                        "error": {
+                          "description": "A message describing why the request was rejected.",
+                          "type": "string"
+                        },
+                        "issues": {
+                          "description": "Field-level validation issues, when available.",
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {},
+                            "additionalProperties": {}
+                          }
+                        }
+                      },
+                      "required": ["error"],
+                      "additionalProperties": false
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "The referenced router config does not exist or is not accessible to this account.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": { "type": "string" },
+                    "code": {
+                      "type": "string",
+                      "const": "router_config_not_found"
+                    }
+                  },
+                  "required": ["error", "code"],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "You have exceeded the rate limit for this endpoint.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": { "error": { "type": "string" } },
+                  "required": ["error"],
+                  "additionalProperties": false
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/model_catalog": {
+      "get": {
+        "tags": ["Organization"],
+        "summary": "List available models",
+        "description": "List the endpoints and `model` values the organization associated with the API key has access to, grouped by model. An entry is `available` when model admission, the check a request makes on its `model` value before reading the body, accepts that value on that endpoint for the organization now, and `gated` with a reason when admission refuses it for a workspace policy or because the task it runs has been retired. A `model` value admission refuses for any other reason, such as no access or a release that has not reached the organization, has no entry. Deprecated and retired `model` values have no entry, and a request for a retired one is refused with a sunset error. A `model` value not yet announced has an entry only when admission accepts it, listed in `ungroupedEntries` and never `gated`. Checks that depend on the caller, the request or the moment run afterwards, at submission, and refuse with their own errors: the caller's region, the organization's country lock, daily task limits, credits, and provider outages.",
+        "x-codeSamples": [
+          {
+            "lang": "Shell",
+            "label": "cURL",
+            "source": "curl https://api.dev.runwayml.com/v1/model_catalog \\\n  -H \"Authorization: Bearer $RUNWAYML_API_SECRET\" \\\n  -H \"X-Runway-Version: 2024-11-06\""
+          }
+        ],
+        "parameters": [{ "$ref": "#/components/parameters/X-Runway-Version" }],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "schemaVersion": { "type": "number", "const": 1 },
+                    "models": {
+                      "description": "The models the organization has access to, with an entry per endpoint and `model` value. A `model` value admission refuses on an endpoint for a reason other than a workspace policy or a retired task, such as no access, has no entry. Deprecated and retired `model` values have no entry, and neither does a `model` value not yet announced that admission refuses.",
+                      "readOnly": true,
+                      "type": "array",
+                      "items": {
+                        "title": "CatalogModel",
+                        "description": "A model, with the endpoints and `model` values that request it.",
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "description": "The model's catalog identifier.",
+                            "type": "string"
+                          },
+                          "name": {
+                            "description": "The model's display name.",
+                            "type": "string"
+                          },
+                          "medium": {
+                            "description": "The kind of media the model produces.",
+                            "type": "string",
+                            "enum": ["image", "video", "audio", "mesh"]
+                          },
+                          "entries": {
+                            "description": "Each endpoint and `model` value for this model, each answered on its own.",
+                            "readOnly": true,
+                            "minItems": 1,
+                            "type": "array",
+                            "items": {
+                              "title": "CatalogEntry",
+                              "description": "A `model` value one endpoint accepts, and whether the organization may request it there.",
+                              "type": "object",
+                              "properties": {
+                                "path": {
+                                  "description": "The endpoint path that accepts this `model` value.",
+                                  "type": "string"
+                                },
+                                "requestName": {
+                                  "description": "The value to send as `model` in a request to `path`.",
+                                  "type": "string"
+                                },
+                                "state": {
+                                  "description": "`available` when model admission accepts this `model` value on this endpoint for the organization now. `gated` when admission refuses it for a workspace policy or because the task it runs has been retired, explained in `reason`; a `model` value not yet announced is never `gated`. Admission does not cover the checks a request meets later at submission, which refuse with their own errors.",
+                                  "type": "string",
+                                  "enum": ["available", "gated"]
+                                },
+                                "reason": {
+                                  "description": "Why a request for a gated model would be refused.",
+                                  "type": "string"
+                                },
+                                "reasonCode": {
+                                  "description": "A stable code for `reason` on a gated entry, for clients that write their own message. Known codes: `sunset` when admission refuses because the task it runs has been retired; `admin_disabled`, `runway_disabled`, `not_purchased` or `region_restricted` when a workspace policy refuses it (`runway_disabled` when Runway turned the model off for the workspace and its admins cannot turn it on). New codes may be added; treat a code you do not recognize as absent and show `reason`.",
+                                  "type": "string"
+                                }
+                              },
+                              "required": ["path", "requestName", "state"],
+                              "additionalProperties": false
+                            }
+                          }
+                        },
+                        "required": ["id", "name", "medium", "entries"],
+                        "additionalProperties": false
+                      }
+                    },
+                    "ungroupedEntries": {
+                      "description": "Entries for `model` values that belong to no model listed in `models`, including every `model` value not yet announced.",
+                      "readOnly": true,
+                      "type": "array",
+                      "items": {
+                        "title": "CatalogEntry",
+                        "description": "A `model` value one endpoint accepts, and whether the organization may request it there.",
+                        "type": "object",
+                        "properties": {
+                          "path": {
+                            "description": "The endpoint path that accepts this `model` value.",
+                            "type": "string"
+                          },
+                          "requestName": {
+                            "description": "The value to send as `model` in a request to `path`.",
+                            "type": "string"
+                          },
+                          "state": {
+                            "description": "`available` when model admission accepts this `model` value on this endpoint for the organization now. `gated` when admission refuses it for a workspace policy or because the task it runs has been retired, explained in `reason`; a `model` value not yet announced is never `gated`. Admission does not cover the checks a request meets later at submission, which refuse with their own errors.",
+                            "type": "string",
+                            "enum": ["available", "gated"]
+                          },
+                          "reason": {
+                            "description": "Why a request for a gated model would be refused.",
+                            "type": "string"
+                          },
+                          "reasonCode": {
+                            "description": "A stable code for `reason` on a gated entry, for clients that write their own message. Known codes: `sunset` when admission refuses because the task it runs has been retired; `admin_disabled`, `runway_disabled`, `not_purchased` or `region_restricted` when a workspace policy refuses it (`runway_disabled` when Runway turned the model off for the workspace and its admins cannot turn it on). New codes may be added; treat a code you do not recognize as absent and show `reason`.",
+                            "type": "string"
+                          }
+                        },
+                        "required": ["path", "requestName", "state"],
+                        "additionalProperties": false
+                      }
+                    }
+                  },
+                  "required": ["schemaVersion", "models", "ungroupedEntries"],
                   "additionalProperties": false
                 }
               }
